@@ -1,0 +1,256 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/question.schema.json",
+  "format": "open-rules-question-json",
+  "schemaVersion": "0.1.0",
+  "id": "1043",
+  "revision": 1,
+  "title": "Steel at the gate",
+  "context": {"system": "5e", "edition": "2024", "language": "en"},
+  "rights": {"license": {"spdx": "MIT"}, "authors": [{"name": "Open Rules Question JSON contributors"}]},
+  "scenario": "Oda attacks the gate guard with a Greatsword and has Advantage on the attack roll. The guard has just taken up a Shield, which gives +2 AC, so the guard's AC is now 18. Right after rolling, Oda spends Heroic Inspiration to reroll the die that shows 4. The guard has no Resistance, Immunity or Vulnerability.",
+  "prompt": "Does the attack hit, and what happens to the guard? The dice are given in case you need them.",
+  "participants": [
+    {"id": "oda", "label": "Oda", "kind": "character", "record": {"collection": "characters", "id": "3b0e4d52-6c1f-4a7e-9d38-51f2a86c7e10"}},
+    {"id": "guard", "label": "Gate guard", "kind": "creature", "record": {"collection": "characters", "id": "8e5a2c90-17d4-4b63-a0f9-c2d71b3e4f65"}}
+  ],
+  "facts": [
+    {
+      "id": "advantage",
+      "kind": "5e-2024:advantage",
+      "label": "Oda has Advantage against the guard",
+      "value": true,
+      "subject": "oda",
+      "object": "guard"
+    },
+    {"id": "shield", "kind": "5e-2024:ac-bonus", "label": "AC from the Shield", "value": 2, "subject": "guard"},
+    {
+      "id": "rerolls",
+      "kind": "5e-2024:heroic-inspiration-spent",
+      "label": "Oda spends Heroic Inspiration on the die that shows 4",
+      "value": true,
+      "subject": "oda"
+    },
+    {"id": "guard-hp", "kind": "5e-2024:hit-points", "label": "The guard's current Hit Points", "value": 22, "unit": "hit point", "subject": "guard"}
+  ],
+  "overrides": [
+    {
+      "id": "guard-ac",
+      "participantId": "guard",
+      "target": {"pointer": "/statistics/armorClass/value"},
+      "baseline": 16,
+      "effective": 18,
+      "reason": "The guard has taken up a Shield.",
+      "factIds": ["shield"]
+    }
+  ],
+  "rolls": [
+    {
+      "id": "attack",
+      "purpose": "Attack roll",
+      "participantId": "oda",
+      "die": {"kind": "integer", "sides": 20},
+      "results": [{"id": "1", "value": 4}, {"id": "2", "value": 7}]
+    },
+    {
+      "id": "reroll",
+      "purpose": "Heroic Inspiration reroll",
+      "participantId": "oda",
+      "die": {"kind": "integer", "sides": 20},
+      "results": [{"id": "1", "value": 15}]
+    },
+    {
+      "id": "damage",
+      "purpose": "Greatsword damage dice, if needed",
+      "participantId": "oda",
+      "die": {"kind": "integer", "sides": 6},
+      "results": [{"id": "1", "value": 5}, {"id": "2", "value": 2}],
+      "qualifiers": [{"kind": "5e-2024:damage-type", "value": "slashing"}]
+    }
+  ],
+  "metadata": {
+    "learningObjective": "Combine Advantage with a reroll, then use the AC that applies now.",
+    "links": [
+      {"ref": {"collection": "curriculum", "id": "attack-rolls"}, "role": "practice-topic"},
+      {"ref": {"collection": "curriculum", "id": "heroic-inspiration"}, "role": "practice-topic"},
+      {"ref": {"collection": "curriculum", "id": "heroic-inspiration"}, "role": "option-used"}
+    ]
+  },
+  "answer": {
+    "ruling": "The attack hits. The reroll turns the 4 into 15, Advantage uses the 15, and the total of 20 beats AC 18. The guard takes 10 Slashing damage and has 12 Hit Points left.",
+    "explanation": [
+      {
+        "id": "which-die",
+        "title": "Find the die that counts",
+        "text": "Advantage rolls two d20s and uses the higher one. Heroic Inspiration rerolls one die, and the new result must be used. The 4 becomes 15, so the choice is between 15 and 7.",
+        "basis": {"factIds": ["advantage", "rerolls"], "rollIds": ["attack", "reroll"]},
+        "references": [
+          {"ref": {"collection": "rules", "id": "srd-5.2:rule/advantage"}, "entry": "main", "role": "governing"},
+          {"ref": {"collection": "rules", "id": "srd-5.2:rule/heroic-inspiration"}, "entry": "main", "role": "governing"}
+        ],
+        "calculations": [
+          {
+            "id": "d20",
+            "label": "d20 used",
+            "method": "dice",
+            "use": "applied",
+            "pool": [{"rollId": "attack"}],
+            "replace": [
+              {
+                "result": {"rollId": "attack", "resultId": "1"},
+                "with": {"rollId": "reroll", "resultId": "1"},
+                "reason": "Rerolled with Heroic Inspiration."
+              }
+            ],
+            "aggregate": "highest",
+            "result": {"value": 15}
+          }
+        ]
+      },
+      {
+        "id": "hit",
+        "title": "Compare with the AC now",
+        "text": "The guard's AC is 18 while holding the Shield, not the recorded 16. An attack hits when its total equals or exceeds the AC.",
+        "basis": {"overrideIds": ["guard-ac"], "blockIds": ["which-die"]},
+        "references": [
+          {"ref": {"collection": "rules", "id": "srd-5.2:rule/attack-roll"}, "entry": "main", "role": "governing"},
+          {"ref": {"collection": "rules", "id": "srd-5.2:rule/armor-class"}}
+        ],
+        "calculations": [
+          {
+            "id": "shield-ac",
+            "label": "AC with the Shield",
+            "method": "arithmetic",
+            "use": "applied",
+            "derivesOverride": "guard-ac",
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {
+                  "label": "Recorded AC",
+                  "value": 16,
+                  "source": {"type": "record", "participantId": "guard", "pointer": "/statistics/armorClass/value", "baseline": true}
+                }
+              },
+              {"operation": "add", "operand": {"label": "Shield", "value": 2, "source": {"type": "fact", "factId": "shield"}}}
+            ],
+            "result": {"value": 18}
+          },
+          {
+            "id": "attack-total",
+            "label": "Attack total",
+            "method": "arithmetic",
+            "use": "applied",
+            "steps": [
+              {"operation": "start", "operand": {"label": "d20 used", "value": 15, "source": {"type": "calculation", "calculationId": "d20"}}},
+              {
+                "operation": "add",
+                "operand": {
+                  "label": "Greatsword attack bonus",
+                  "value": 5,
+                  "source": {
+                    "type": "record",
+                    "participantId": "oda",
+                    "pointer": "/statistics/attacks/0/attackBonus/value",
+                    "assert": {"pointer": "/statistics/attacks/0/key", "value": "greatsword"}
+                  }
+                }
+              }
+            ],
+            "result": {"value": 20}
+          },
+          {
+            "id": "hits",
+            "label": "Total reaches the AC",
+            "method": "comparison",
+            "use": "applied",
+            "left": {"label": "Attack total", "value": 20, "source": {"type": "calculation", "calculationId": "attack-total"}},
+            "operator": "ge",
+            "right": {"label": "AC now", "value": 18, "source": {"type": "override", "overrideId": "guard-ac"}},
+            "result": {"value": true}
+          }
+        ]
+      },
+      {
+        "id": "damage",
+        "title": "Work out the damage",
+        "text": "A hit deals the weapon's dice plus the Strength modifier. Nothing reduces it, so the guard loses that many Hit Points.",
+        "basis": {"factIds": ["guard-hp"], "blockIds": ["hit"]},
+        "references": [{"ref": {"collection": "rules", "id": "srd-5.2:rule/damage-roll"}, "entry": "main", "role": "governing"}],
+        "calculations": [
+          {
+            "id": "dice",
+            "label": "Damage dice",
+            "method": "dice",
+            "use": "applied",
+            "pool": [{"rollId": "damage"}],
+            "aggregate": "sum",
+            "result": {"value": 7, "unit": "hit point"}
+          },
+          {
+            "id": "damage-total",
+            "label": "Slashing damage",
+            "method": "arithmetic",
+            "use": "applied",
+            "qualifiers": [{"kind": "5e-2024:damage-type", "value": "slashing"}],
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {"label": "Damage dice", "value": 7, "unit": "hit point", "source": {"type": "calculation", "calculationId": "dice"}}
+              },
+              {
+                "operation": "add",
+                "operand": {
+                  "label": "Greatsword damage bonus",
+                  "value": 3,
+                  "unit": "hit point",
+                  "source": {
+                    "type": "record",
+                    "participantId": "oda",
+                    "pointer": "/statistics/attacks/0/damageBonus/value",
+                    "assert": {"pointer": "/statistics/attacks/0/key", "value": "greatsword"}
+                  }
+                }
+              }
+            ],
+            "result": {"value": 10, "unit": "hit point"}
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "attack-hits",
+        "kind": "5e-2024:attack",
+        "label": "The attack hits",
+        "subject": "oda",
+        "object": "guard",
+        "status": "succeeded",
+        "condition": {"text": "The attack total reaches the AC.", "state": "met", "calculationId": "hits"},
+        "blockIds": ["hit"]
+      },
+      {
+        "id": "guard-damaged",
+        "kind": "5e-2024:hit-points",
+        "label": "The guard loses 10 Hit Points",
+        "subject": "guard",
+        "effect": {"type": "change", "amount": -10, "unit": "hit point", "from": 22, "to": 12, "calculationId": "damage-total"},
+        "qualifiers": [{"kind": "5e-2024:damage-type", "value": "slashing"}],
+        "condition": {"text": "The attack hits.", "state": "met", "calculationId": "hits"},
+        "blockIds": ["damage"]
+      },
+      {
+        "id": "inspiration-gone",
+        "kind": "5e-2024:heroic-inspiration",
+        "label": "Oda no longer has Heroic Inspiration",
+        "subject": "oda",
+        "effect": {"type": "removed"},
+        "blockIds": ["which-die"]
+      }
+    ],
+    "adjudication": {"basis": "rules"},
+    "keyPoints": [
+      {"id": "reroll-one", "text": "The reroll replaces one die, and Advantage still picks the higher of the two.", "blockIds": ["which-die"]},
+      {"id": "ac-now", "text": "The attack is compared with AC 18.", "blockIds": ["hit"]}
+    ]
+  }
+}

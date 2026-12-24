@@ -1,0 +1,844 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/question.schema.json",
+  "title": "Open Rules Question JSON",
+  "description": "One worked rules question: a situation, what is asked, and an explained answer. Works for any game. See SPECIFICATION.md for the meaning and for the rules a schema cannot check.",
+  "type": "object",
+  "properties": {
+    "$schema": {"description": "Location of this schema, for editors.", "type": "string", "format": "uri"},
+    "format": {"const": "open-rules-question-json", "description": "Name of the format."},
+    "schemaVersion": {"const": "0.1.0", "description": "Version of the format."},
+    "id": {"$ref": "#/$defs/recordId", "description": "Identity of the question. Stays the same through every correction."},
+    "revision": {"description": "Starts at 1 and goes up with each published correction.", "type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "title": {"$ref": "#/$defs/text", "description": "Short title that gives nothing away."},
+    "context": {
+      "description": "Which game the question is about.",
+      "type": "object",
+      "properties": {
+        "system": {"$ref": "#/$defs/text", "description": "The game."},
+        "edition": {"$ref": "#/$defs/text", "description": "The edition."},
+        "variant": {"$ref": "#/$defs/text", "description": "House rules or a variant."},
+        "language": {
+          "description": "Language of the text, as a BCP 47 tag such as en or pt-BR.",
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "rights": {"$ref": "#/$defs/rights", "description": "License and credit for this question. Does not cover quotations or outside records."},
+    "scenario": {
+      "$ref": "#/$defs/text",
+      "description": "The situation. Must hold every fact the answer depends on, together with the other fields a learner sees."
+    },
+    "prompt": {"$ref": "#/$defs/text", "description": "The open question."},
+    "participants": {"description": "Everyone and everything involved.", "type": "array", "items": {"$ref": "#/$defs/participant"}},
+    "materials": {
+      "description": "Outside information the learner may use, besides the participants' records.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/material"}
+    },
+    "facts": {"description": "Known circumstances as data.", "type": "array", "items": {"$ref": "#/$defs/fact"}},
+    "overrides": {"description": "Values that differ from the records in this situation.", "type": "array", "items": {"$ref": "#/$defs/override"}},
+    "rolls": {"description": "Dice already rolled.", "type": "array", "items": {"$ref": "#/$defs/roll"}},
+    "metadata": {
+      "description": "For authors and tools. Not shown to a learner before the answer.",
+      "type": "object",
+      "properties": {
+        "learningObjective": {"$ref": "#/$defs/text", "description": "What the question practices."},
+        "links": {"description": "Topics and other records it is connected with.", "type": "array", "items": {"$ref": "#/$defs/link"}, "minItems": 1}
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "answer": {"$ref": "#/$defs/answer"},
+    "extensions": {"$ref": "#/$defs/extensions"}
+  },
+  "required": ["format", "schemaVersion", "id", "revision", "title", "scenario", "prompt", "answer"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"description": "Plain text with at least one visible character. Never HTML, code or required Markdown.", "type": "string", "pattern": "\\S"},
+    "number": {
+      "description": "A finite number. Read as the exact decimal that is written.",
+      "type": "number",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "recordId": {
+      "description": "Identity of a record. Case-sensitive text, compared exactly, never converted to a number.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:~/-]{0,199}$"
+    },
+    "localId": {"description": "Name of a part of this file. Case-sensitive.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"},
+    "term": {
+      "description": "A word from a vocabulary that a profile or author defines, written prefix:word in lowercase, such as 5e-2024:movement.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "pointer": {"description": "JSON Pointer (RFC 6901). Empty means the whole record.", "type": "string", "pattern": "^(/([^/~]|~[01])*)*$"},
+    "rights": {
+      "description": "Who made something and on what terms it may be used.",
+      "type": "object",
+      "properties": {
+        "license": {
+          "description": "The license, as an SPDX identifier or by name.",
+          "oneOf": [
+            {
+              "description": "A license with an SPDX identifier.",
+              "type": "object",
+              "properties": {
+                "spdx": {"description": "SPDX license identifier or expression, such as CC-BY-4.0.", "type": "string", "pattern": "^[A-Za-z0-9.+() -]+$"},
+                "url": {"description": "Where the license can be read.", "type": "string", "format": "uri"}
+              },
+              "required": ["spdx"],
+              "additionalProperties": false
+            },
+            {
+              "description": "Any other license.",
+              "type": "object",
+              "properties": {
+                "name": {"$ref": "#/$defs/text", "description": "Name of the license or terms."},
+                "url": {"description": "Where the terms can be read.", "type": "string", "format": "uri"}
+              },
+              "required": ["name"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "authors": {
+          "description": "Authors and contributors, in the order to credit them.",
+          "type": "array",
+          "items": {
+            "description": "One author or contributor.",
+            "type": "object",
+            "properties": {
+              "name": {"$ref": "#/$defs/text", "description": "Name to credit."},
+              "role": {"$ref": "#/$defs/text", "description": "What they did, such as author, editor or reviewer."},
+              "url": {"description": "Page about the person.", "type": "string", "format": "uri"}
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "copyright": {"$ref": "#/$defs/text", "description": "Copyright notice, as it must be shown."},
+        "attribution": {"$ref": "#/$defs/text", "description": "Credit line that must travel with the material."},
+        "url": {"description": "Where the material was first or officially published.", "type": "string", "format": "uri"}
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "extensions": {
+      "description": "Application data, under a reverse-DNS name the application controls. Must not change the meaning of any other field. Hidden from learners unless the application knows better.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9-]+(?:\\.[a-z0-9-]+)+$"},
+      "additionalProperties": {"type": "object"}
+    },
+    "scalar": {"description": "A number, text or true/false. Never null.", "anyOf": [{"$ref": "#/$defs/number"}, {"$ref": "#/$defs/text"}, {"type": "boolean"}]},
+    "ref": {
+      "description": "Points to a record in another collection. The bindings file says where the collection is.",
+      "type": "object",
+      "properties": {
+        "collection": {"$ref": "#/$defs/localId", "description": "Name of the collection in the bindings."},
+        "id": {"$ref": "#/$defs/recordId", "description": "Id of the record in that collection."}
+      },
+      "required": ["collection", "id"],
+      "additionalProperties": false
+    },
+    "typedValue": {"description": "A single value, or a reference to an outside record.", "anyOf": [{"$ref": "#/$defs/scalar"}, {"$ref": "#/$defs/ref"}]},
+    "qualifiers": {
+      "description": "Further details in the profile's vocabulary, such as a damage type.",
+      "type": "array",
+      "items": {
+        "description": "One detail.",
+        "type": "object",
+        "properties": {
+          "kind": {"$ref": "#/$defs/term", "description": "What the detail is about."},
+          "value": {"$ref": "#/$defs/typedValue", "description": "The detail."}
+        },
+        "required": ["kind", "value"],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "assert": {
+      "description": "Checks that a pointer still leads to the intended thing after a list is reordered.",
+      "type": "object",
+      "properties": {
+        "pointer": {
+          "$ref": "#/$defs/pointer",
+          "description": "Where the identity is stored, from the root of the same record. Prefer a stable key or id over a display name."
+        },
+        "value": {"$ref": "#/$defs/scalar", "description": "What must be found there."}
+      },
+      "required": ["pointer", "value"],
+      "additionalProperties": false
+    },
+    "citation": {
+      "description": "A source that supports the reasoning. It gives no permission to quote.",
+      "type": "object",
+      "properties": {
+        "ref": {"$ref": "#/$defs/ref", "description": "The reference record."},
+        "source": {"$ref": "#/$defs/text", "description": "Title of the book or document, when there is no reference record."},
+        "entry": {"$ref": "#/$defs/recordId", "description": "Id of one citation entry inside the reference record."},
+        "locator": {"$ref": "#/$defs/text", "description": "Where to look, in words, such as a chapter, heading or page."},
+        "role": {
+          "description": "Why it is cited. governing: the rule that decides. exception: a rule that overrides or limits another. supporting: background.",
+          "anyOf": [{"enum": ["governing", "exception", "supporting"]}, {"$ref": "#/$defs/term"}]
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [{"required": ["ref"]}, {"required": ["source"]}],
+      "dependentRequired": {"entry": ["ref"], "source": ["locator"]}
+    },
+    "citations": {"description": "Sources, in a useful reading order.", "type": "array", "items": {"$ref": "#/$defs/citation"}, "minItems": 1, "uniqueItems": true},
+    "dieRef": {
+      "description": "Points to dice in rolls.",
+      "type": "object",
+      "properties": {
+        "rollId": {"$ref": "#/$defs/localId", "description": "The roll."},
+        "resultId": {"$ref": "#/$defs/localId", "description": "One result in it. Leave out for every result in the roll."}
+      },
+      "required": ["rollId"],
+      "additionalProperties": false
+    },
+    "oneDie": {
+      "description": "Points to one die result.",
+      "type": "object",
+      "properties": {"rollId": {"$ref": "#/$defs/localId", "description": "The roll."}, "resultId": {"$ref": "#/$defs/localId", "description": "The result."}},
+      "required": ["rollId", "resultId"],
+      "additionalProperties": false
+    },
+    "source": {
+      "description": "Where a value comes from.",
+      "oneOf": [
+        {
+          "description": "One observed die result.",
+          "type": "object",
+          "properties": {
+            "type": {"const": "die"},
+            "rollId": {"$ref": "#/$defs/localId", "description": "The roll."},
+            "resultId": {"$ref": "#/$defs/localId", "description": "The result in that roll."}
+          },
+          "required": ["type", "rollId", "resultId"],
+          "additionalProperties": false
+        },
+        {
+          "description": "A scenario fact.",
+          "type": "object",
+          "properties": {"type": {"const": "fact"}, "factId": {"$ref": "#/$defs/localId", "description": "The fact."}},
+          "required": ["type", "factId"],
+          "additionalProperties": false
+        },
+        {
+          "description": "The effective value of an override.",
+          "type": "object",
+          "properties": {"type": {"const": "override"}, "overrideId": {"$ref": "#/$defs/localId", "description": "The override."}},
+          "required": ["type", "overrideId"],
+          "additionalProperties": false
+        },
+        {
+          "description": "A value stored in an outside record: the recorded baseline.",
+          "type": "object",
+          "properties": {
+            "type": {"const": "record"},
+            "participantId": {"$ref": "#/$defs/localId", "description": "A participant whose record holds the value."},
+            "ref": {"$ref": "#/$defs/ref", "description": "The record, when it belongs to no participant."},
+            "pointer": {"$ref": "#/$defs/pointer", "description": "Where the value is in the record."},
+            "assert": {"$ref": "#/$defs/assert"},
+            "baseline": {"const": true, "description": "Says that the recorded value is meant even though the scenario overrides it."}
+          },
+          "required": ["type", "pointer"],
+          "additionalProperties": false,
+          "oneOf": [{"required": ["participantId"]}, {"required": ["ref"]}]
+        },
+        {
+          "description": "The result of an earlier calculation.",
+          "type": "object",
+          "properties": {"type": {"const": "calculation"}, "calculationId": {"$ref": "#/$defs/localId", "description": "The calculation."}},
+          "required": ["type", "calculationId"],
+          "additionalProperties": false
+        },
+        {
+          "description": "A number or word that a rule fixes and that is stored nowhere else.",
+          "type": "object",
+          "properties": {
+            "type": {"const": "constant"},
+            "reason": {"$ref": "#/$defs/text", "description": "Why this value applies."},
+            "reference": {"$ref": "#/$defs/citation", "description": "The rule that fixes it."}
+          },
+          "required": ["type", "reason"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operand": {
+      "description": "One input, with its value and origin.",
+      "type": "object",
+      "properties": {
+        "label": {"$ref": "#/$defs/text", "description": "What the value is."},
+        "value": {"$ref": "#/$defs/scalar", "description": "The value itself. Must equal the value at the source."},
+        "unit": {"$ref": "#/$defs/text", "description": "Unit of a numeric value."},
+        "source": {"$ref": "#/$defs/source"}
+      },
+      "required": ["label", "value", "source"],
+      "additionalProperties": false
+    },
+    "calcResult": {
+      "description": "The finished result.",
+      "type": "object",
+      "properties": {
+        "value": {"$ref": "#/$defs/scalar", "description": "The result."},
+        "unit": {"$ref": "#/$defs/text", "description": "Unit of a numeric result."}
+      },
+      "required": ["value"],
+      "additionalProperties": false
+    },
+    "step": {
+      "description": "One arithmetic step.",
+      "type": "object",
+      "properties": {
+        "operation": {
+          "description": "start: begin with this number. at-least: raise the total to it when lower. at-most: lower the total to it when higher. set: replace the total.",
+          "enum": ["start", "add", "subtract", "multiply", "divide", "at-least", "at-most", "set"]
+        },
+        "operand": {"$ref": "#/$defs/operand"},
+        "round": {
+          "description": "Rounds the total after this step.",
+          "type": "object",
+          "properties": {
+            "direction": {"description": "down: toward negative infinity. up: toward positive infinity.", "enum": ["down", "up"]},
+            "multipleOf": {
+              "description": "Round to a multiple of this. Use 1 for whole numbers.",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": ["direction", "multipleOf"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["operation", "operand"],
+      "additionalProperties": false
+    },
+    "calculation": {
+      "description": "A finished calculation that a tool can replay. It is never a formula to run.",
+      "type": "object",
+      "required": ["method"],
+      "oneOf": [
+        {
+          "description": "Steps applied from first to last.",
+          "type": "object",
+          "properties": {
+            "method": {"const": "arithmetic"},
+            "id": {"$ref": "#/$defs/localId", "description": "Unique among the calculations."},
+            "label": {"$ref": "#/$defs/text", "description": "What is worked out."},
+            "use": {
+              "description": "applied: the ruling depends on it. alternative: another method or branch, not used in the ruling.",
+              "enum": ["applied", "alternative"]
+            },
+            "qualifiers": {"$ref": "#/$defs/qualifiers"},
+            "derivesOverride": {"$ref": "#/$defs/localId", "description": "The override whose effective value this calculation explains. The result must equal it."},
+            "expression": {"$ref": "#/$defs/text", "description": "The calculation in readable notation. For display only."},
+            "explanation": {"$ref": "#/$defs/text", "description": "Why this calculation applies, when the block does not already say so."},
+            "result": {"$ref": "#/$defs/calcResult"},
+            "steps": {"description": "The steps. The first, and only the first, is start.", "type": "array", "items": {"$ref": "#/$defs/step"}, "minItems": 1}
+          },
+          "required": ["method", "id", "label", "use", "result", "steps"],
+          "additionalProperties": false
+        },
+        {
+          "description": "Works on observed dice: replacing, excluding, selecting and combining them.",
+          "type": "object",
+          "properties": {
+            "method": {"const": "dice"},
+            "id": {"$ref": "#/$defs/localId", "description": "Unique among the calculations."},
+            "label": {"$ref": "#/$defs/text", "description": "What is worked out."},
+            "use": {
+              "description": "applied: the ruling depends on it. alternative: another method or branch, not used in the ruling.",
+              "enum": ["applied", "alternative"]
+            },
+            "qualifiers": {"$ref": "#/$defs/qualifiers"},
+            "derivesOverride": {"$ref": "#/$defs/localId", "description": "The override whose effective value this calculation explains. The result must equal it."},
+            "expression": {"$ref": "#/$defs/text", "description": "The calculation in readable notation. For display only."},
+            "explanation": {"$ref": "#/$defs/text", "description": "Why this calculation applies, when the block does not already say so."},
+            "result": {"$ref": "#/$defs/calcResult"},
+            "pool": {"description": "The dice to begin with.", "type": "array", "items": {"$ref": "#/$defs/dieRef"}, "minItems": 1},
+            "replace": {
+              "description": "Rerolled or replaced dice, in order. The first results stay in rolls.",
+              "type": "array",
+              "items": {
+                "description": "One replacement.",
+                "type": "object",
+                "properties": {
+                  "result": {"$ref": "#/$defs/oneDie", "description": "The die that no longer counts."},
+                  "with": {"$ref": "#/$defs/oneDie", "description": "The die that counts instead."},
+                  "reason": {"$ref": "#/$defs/text", "description": "Why it is replaced."}
+                },
+                "required": ["result", "with", "reason"],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "exclude": {
+              "description": "Dice that do not count.",
+              "type": "array",
+              "items": {
+                "description": "One die left out.",
+                "type": "object",
+                "properties": {
+                  "result": {"$ref": "#/$defs/oneDie", "description": "The die."},
+                  "reason": {"$ref": "#/$defs/text", "description": "Why it does not count."}
+                },
+                "required": ["result", "reason"],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "select": {"description": "The only dice that count.", "type": "array", "items": {"$ref": "#/$defs/oneDie"}, "minItems": 1},
+            "aggregate": {
+              "description": "How the remaining dice become one result. single: exactly one die remains, and it is the result.",
+              "enum": ["sum", "highest", "lowest", "single"]
+            }
+          },
+          "required": ["method", "id", "label", "use", "result", "pool", "aggregate"],
+          "additionalProperties": false,
+          "not": {"required": ["exclude", "select"]}
+        },
+        {
+          "description": "Compares two values. The result is true or false.",
+          "type": "object",
+          "properties": {
+            "method": {"const": "comparison"},
+            "id": {"$ref": "#/$defs/localId", "description": "Unique among the calculations."},
+            "label": {"$ref": "#/$defs/text", "description": "What is worked out."},
+            "use": {
+              "description": "applied: the ruling depends on it. alternative: another method or branch, not used in the ruling.",
+              "enum": ["applied", "alternative"]
+            },
+            "qualifiers": {"$ref": "#/$defs/qualifiers"},
+            "derivesOverride": {"$ref": "#/$defs/localId", "description": "The override whose effective value this calculation explains. The result must equal it."},
+            "expression": {"$ref": "#/$defs/text", "description": "The calculation in readable notation. For display only."},
+            "explanation": {"$ref": "#/$defs/text", "description": "Why this calculation applies, when the block does not already say so."},
+            "result": {"$ref": "#/$defs/calcResult"},
+            "left": {"$ref": "#/$defs/operand"},
+            "operator": {
+              "description": "eq equal, ne not equal, lt less than, le at most, gt greater than, ge at least.",
+              "enum": ["eq", "ne", "lt", "le", "gt", "ge"]
+            },
+            "right": {"$ref": "#/$defs/operand"}
+          },
+          "required": ["method", "id", "label", "use", "result", "left", "operator", "right"],
+          "additionalProperties": false
+        },
+        {
+          "description": "Picks one of several candidate values.",
+          "type": "object",
+          "properties": {
+            "method": {"const": "selection"},
+            "id": {"$ref": "#/$defs/localId", "description": "Unique among the calculations."},
+            "label": {"$ref": "#/$defs/text", "description": "What is worked out."},
+            "use": {
+              "description": "applied: the ruling depends on it. alternative: another method or branch, not used in the ruling.",
+              "enum": ["applied", "alternative"]
+            },
+            "qualifiers": {"$ref": "#/$defs/qualifiers"},
+            "derivesOverride": {"$ref": "#/$defs/localId", "description": "The override whose effective value this calculation explains. The result must equal it."},
+            "expression": {"$ref": "#/$defs/text", "description": "The calculation in readable notation. For display only."},
+            "explanation": {"$ref": "#/$defs/text", "description": "Why this calculation applies, when the block does not already say so."},
+            "result": {"$ref": "#/$defs/calcResult"},
+            "candidates": {"description": "The values to pick from.", "type": "array", "items": {"$ref": "#/$defs/operand"}, "minItems": 1},
+            "criterion": {
+              "description": "highest or lowest: decided by the numbers. specified: decided by a rule or a choice that reason explains.",
+              "enum": ["highest", "lowest", "specified"]
+            },
+            "selectedIndex": {"description": "Position of the picked candidate, from 0.", "type": "integer", "minimum": 0},
+            "reason": {"$ref": "#/$defs/text", "description": "Why this candidate, when the criterion is specified."}
+          },
+          "required": ["method", "id", "label", "use", "result", "candidates", "criterion", "selectedIndex"],
+          "additionalProperties": false,
+          "if": {"properties": {"criterion": {"const": "specified"}}},
+          "then": {"required": ["reason"]}
+        }
+      ]
+    },
+    "adjudication": {
+      "description": "Who or what settles this: the rules, a person running the game, or a player.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "rules: a rule determines it. adjudicator-decided: the scenario supplies the decision of the person running the game. adjudicator-open: that person still has to decide. player-choice: it depends on what a player chooses.",
+          "anyOf": [{"enum": ["rules", "adjudicator-decided", "adjudicator-open", "player-choice"]}, {"$ref": "#/$defs/term"}]
+        },
+        "explanation": {"$ref": "#/$defs/text", "description": "What is left to judgment, and what follows from it."},
+        "factIds": {
+          "description": "Facts that establish the decision or choice.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/localId"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "alternatives": {
+          "description": "Valid alternatives.",
+          "type": "array",
+          "items": {
+            "description": "One valid alternative.",
+            "type": "object",
+            "properties": {
+              "choice": {"$ref": "#/$defs/text", "description": "What is decided or chosen."},
+              "consequence": {"$ref": "#/$defs/text", "description": "What follows."},
+              "outcomeIds": {
+                "description": "Outcomes that belong to it.",
+                "type": "array",
+                "items": {"$ref": "#/$defs/localId"},
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": ["choice", "consequence"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["basis"],
+      "additionalProperties": false,
+      "allOf": [
+        {"if": {"properties": {"basis": {"const": "adjudicator-decided"}}, "required": ["basis"]}, "then": {"required": ["factIds"]}},
+        {"if": {"properties": {"basis": {"const": "adjudicator-open"}}, "required": ["basis"]}, "then": {"required": ["explanation", "alternatives"]}},
+        {
+          "if": {"properties": {"basis": {"const": "player-choice"}}, "required": ["basis"]},
+          "then": {"anyOf": [{"required": ["factIds"]}, {"required": ["alternatives"]}]}
+        }
+      ]
+    },
+    "participant": {
+      "description": "Anyone or anything the situation involves.",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/localId", "description": "Unique among the participants."},
+        "label": {"$ref": "#/$defs/text", "description": "Name to show."},
+        "kind": {
+          "description": "What sort of participant it is.",
+          "anyOf": [{"enum": ["character", "creature", "companion", "object", "location", "area", "hazard", "group", "player"]}, {"$ref": "#/$defs/term"}]
+        },
+        "count": {"description": "How many members a group has.", "type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "record": {"$ref": "#/$defs/ref", "description": "The outside record that holds its details. Not needed when the facts say enough."},
+        "description": {"$ref": "#/$defs/text", "description": "What the learner knows about it."}
+      },
+      "required": ["id", "label"],
+      "additionalProperties": false
+    },
+    "material": {
+      "description": "Outside information the learner may use.",
+      "type": "object",
+      "properties": {
+        "ref": {"$ref": "#/$defs/ref", "description": "The record."},
+        "label": {"$ref": "#/$defs/text", "description": "Name to show."},
+        "purpose": {"$ref": "#/$defs/text", "description": "What it is for, without giving the answer away."}
+      },
+      "required": ["ref"],
+      "additionalProperties": false
+    },
+    "fact": {
+      "description": "Something known about the situation. Never a conclusion the learner should reach.",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/localId", "description": "Unique among the facts."},
+        "kind": {"$ref": "#/$defs/term", "description": "What sort of fact it is."},
+        "label": {"$ref": "#/$defs/text", "description": "The fact in words."},
+        "value": {"$ref": "#/$defs/typedValue", "description": "The value."},
+        "unit": {"$ref": "#/$defs/text", "description": "Unit of a numeric value."},
+        "subject": {"$ref": "#/$defs/localId", "description": "The participant it is about."},
+        "object": {"$ref": "#/$defs/localId", "description": "A second participant. The kind defines the direction, and the reverse is not implied."},
+        "qualifiers": {"$ref": "#/$defs/qualifiers"},
+        "note": {"$ref": "#/$defs/text", "description": "Known context."}
+      },
+      "required": ["id", "kind", "label", "value"],
+      "additionalProperties": false,
+      "dependentRequired": {"object": ["subject"]}
+    },
+    "override": {
+      "description": "A value given to the learner that replaces a recorded one in this situation. It never changes the record.",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/localId", "description": "Unique among the overrides."},
+        "participantId": {"$ref": "#/$defs/localId", "description": "The participant it applies to."},
+        "target": {
+          "description": "The recorded value that is replaced.",
+          "type": "object",
+          "properties": {
+            "ref": {"$ref": "#/$defs/ref", "description": "The record, when it is not the participant's own."},
+            "pointer": {"$ref": "#/$defs/pointer", "description": "Where the value is in the record."},
+            "assert": {"$ref": "#/$defs/assert"}
+          },
+          "required": ["pointer"],
+          "additionalProperties": false
+        },
+        "baseline": {"$ref": "#/$defs/scalar", "description": "The recorded value. Leave out only when the record has none."},
+        "effective": {"$ref": "#/$defs/scalar", "description": "The value that counts in this situation."},
+        "unit": {"$ref": "#/$defs/text", "description": "Unit of a numeric value."},
+        "reason": {"$ref": "#/$defs/text", "description": "Why it differs."},
+        "factIds": {"description": "Facts that support it.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true},
+        "references": {"$ref": "#/$defs/citations"}
+      },
+      "required": ["id", "participantId", "target", "effective", "reason"],
+      "additionalProperties": false
+    },
+    "roll": {
+      "description": "Dice already rolled. Says nothing about which dice count.",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/localId", "description": "Unique among the rolls."},
+        "purpose": {"$ref": "#/$defs/text", "description": "What the dice are for, in neutral words, such as 'Damage dice, if needed'."},
+        "participantId": {"$ref": "#/$defs/localId", "description": "Whose roll it is."},
+        "die": {
+          "description": "The kind of die. Every result in a roll uses the same kind.",
+          "oneOf": [
+            {
+              "description": "A die numbered from 1.",
+              "type": "object",
+              "properties": {
+                "kind": {"const": "integer"},
+                "sides": {"description": "Number of sides.", "type": "integer", "minimum": 1, "maximum": 9007199254740991}
+              },
+              "required": ["kind", "sides"],
+              "additionalProperties": false
+            },
+            {
+              "description": "A die with other faces.",
+              "type": "object",
+              "properties": {
+                "kind": {"const": "faces"},
+                "faces": {
+                  "description": "The different faces.",
+                  "type": "array",
+                  "items": {"anyOf": [{"$ref": "#/$defs/number"}, {"$ref": "#/$defs/text"}]},
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": ["kind", "faces"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "results": {
+          "description": "The dice in the order observed.",
+          "type": "array",
+          "items": {
+            "description": "One die.",
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/localId", "description": "Unique within the roll."},
+              "value": {"description": "What it shows.", "anyOf": [{"$ref": "#/$defs/number"}, {"$ref": "#/$defs/text"}]}
+            },
+            "required": ["id", "value"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "qualifiers": {"$ref": "#/$defs/qualifiers"}
+      },
+      "required": ["id", "purpose", "die", "results"],
+      "additionalProperties": false
+    },
+    "link": {
+      "description": "Connects the question to an outside record for search, practice or coverage. Not a citation.",
+      "type": "object",
+      "properties": {
+        "ref": {"$ref": "#/$defs/ref", "description": "The record."},
+        "role": {
+          "description": "How the question relates to it, as defined by the profile, such as practice-topic.",
+          "type": "string",
+          "pattern": "^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "qualifiers": {"$ref": "#/$defs/qualifiers"}
+      },
+      "required": ["ref", "role"],
+      "additionalProperties": false
+    },
+    "quote": {
+      "description": "Words copied from a source.",
+      "type": "object",
+      "properties": {
+        "text": {"$ref": "#/$defs/text", "description": "The exact words."},
+        "reference": {"$ref": "#/$defs/citation", "description": "Exactly where they are."},
+        "rightsBasis": {"$ref": "#/$defs/text", "description": "Why they may be passed on."},
+        "rights": {"$ref": "#/$defs/rights", "description": "License and credit of the quoted source."}
+      },
+      "required": ["text", "reference", "rightsBasis"],
+      "additionalProperties": false
+    },
+    "basis": {
+      "description": "What a step relies on.",
+      "type": "object",
+      "properties": {
+        "factIds": {"description": "Facts.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true},
+        "overrideIds": {"description": "Overrides.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true},
+        "rollIds": {"description": "Rolls.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true},
+        "records": {"description": "Outside records.", "type": "array", "items": {"$ref": "#/$defs/ref"}, "minItems": 1, "uniqueItems": true},
+        "calculationIds": {
+          "description": "Calculations in this block or an earlier one.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/localId"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "blockIds": {"description": "Earlier blocks.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true}
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "block": {
+      "description": "One step of the explanation.",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/localId", "description": "Unique among the blocks."},
+        "title": {"$ref": "#/$defs/text", "description": "Heading of the step."},
+        "text": {"$ref": "#/$defs/text", "description": "What applies here and why."},
+        "bullets": {"description": "Further points.", "type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1},
+        "basis": {"$ref": "#/$defs/basis"},
+        "references": {"$ref": "#/$defs/citations"},
+        "calculations": {"description": "Calculations made in this step.", "type": "array", "items": {"$ref": "#/$defs/calculation"}, "minItems": 1},
+        "quotes": {"description": "Quotations.", "type": "array", "items": {"$ref": "#/$defs/quote"}, "minItems": 1}
+      },
+      "required": ["id", "title", "text"],
+      "additionalProperties": false
+    },
+    "effect": {
+      "description": "What the outcome says about a value or state. It describes the ruling and changes no record.",
+      "oneOf": [
+        {
+          "description": "An absolute value.",
+          "type": "object",
+          "properties": {
+            "type": {"const": "value"},
+            "value": {"$ref": "#/$defs/typedValue", "description": "The value."},
+            "unit": {"$ref": "#/$defs/text", "description": "Unit of a numeric value."},
+            "calculationId": {"$ref": "#/$defs/localId", "description": "The calculation whose result it equals."}
+          },
+          "required": ["type", "value"],
+          "additionalProperties": false
+        },
+        {
+          "description": "A change in a number.",
+          "type": "object",
+          "properties": {
+            "type": {"const": "change"},
+            "amount": {"$ref": "#/$defs/number", "description": "The change. Negative when something is lost or spent."},
+            "unit": {"$ref": "#/$defs/text", "description": "Unit of the numbers."},
+            "from": {"$ref": "#/$defs/number", "description": "The number before."},
+            "to": {"$ref": "#/$defs/number", "description": "The number after."},
+            "calculationId": {"$ref": "#/$defs/localId", "description": "The calculation whose result is the size of the change."}
+          },
+          "required": ["type", "amount"],
+          "additionalProperties": false,
+          "dependentRequired": {"from": ["to"], "to": ["from"]}
+        },
+        {
+          "description": "Something starts or is gained, such as a condition or an item.",
+          "type": "object",
+          "properties": {"type": {"const": "applied"}, "value": {"$ref": "#/$defs/typedValue", "description": "What is applied, when the kind does not say."}},
+          "required": ["type"],
+          "additionalProperties": false
+        },
+        {
+          "description": "Something ends or is lost.",
+          "type": "object",
+          "properties": {"type": {"const": "removed"}, "value": {"$ref": "#/$defs/typedValue", "description": "What is removed, when the kind does not say."}},
+          "required": ["type"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outcome": {
+      "description": "One consequence of the ruling.",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/localId", "description": "Unique among the outcomes."},
+        "kind": {"$ref": "#/$defs/term", "description": "What sort of outcome it is."},
+        "label": {"$ref": "#/$defs/text", "description": "The outcome in words."},
+        "subject": {"$ref": "#/$defs/localId", "description": "The participant it is about."},
+        "object": {"$ref": "#/$defs/localId", "description": "A second participant."},
+        "status": {
+          "description": "permitted or prohibited: whether the rules allow it. available: it may be done but need not be. attempted: it was tried. succeeded or failed: how the attempt went.",
+          "anyOf": [{"enum": ["permitted", "prohibited", "available", "attempted", "succeeded", "failed"]}, {"$ref": "#/$defs/term"}]
+        },
+        "effect": {"$ref": "#/$defs/effect"},
+        "qualifiers": {"$ref": "#/$defs/qualifiers"},
+        "condition": {
+          "description": "When the outcome holds, if not always.",
+          "type": "object",
+          "properties": {
+            "text": {"$ref": "#/$defs/text", "description": "The condition in words."},
+            "state": {
+              "description": "met: true here, so the outcome happens. not-met: false here, so it does not. open: not settled by the scenario.",
+              "enum": ["met", "not-met", "open"]
+            },
+            "calculationId": {"$ref": "#/$defs/localId", "description": "The comparison that decides it."}
+          },
+          "required": ["text", "state"],
+          "additionalProperties": false
+        },
+        "blockIds": {"description": "Blocks that explain it.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true},
+        "calculationIds": {"description": "Calculations that support it.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true},
+        "adjudication": {"$ref": "#/$defs/adjudication"},
+        "note": {"$ref": "#/$defs/text", "description": "Anything else."}
+      },
+      "required": ["id", "kind", "label"],
+      "additionalProperties": false,
+      "anyOf": [{"required": ["status"]}, {"required": ["effect"]}],
+      "dependentRequired": {"object": ["subject"]}
+    },
+    "answer": {
+      "description": "The worked answer. Hidden while the learner is thinking.",
+      "type": "object",
+      "properties": {
+        "ruling": {"$ref": "#/$defs/text", "description": "The result and the decisive reason, in a sentence or two."},
+        "explanation": {"description": "The reasoning, in teaching order.", "type": "array", "items": {"$ref": "#/$defs/block"}, "minItems": 1},
+        "outcomes": {"description": "The consequences as data. Must agree with the ruling.", "type": "array", "items": {"$ref": "#/$defs/outcome"}, "minItems": 1},
+        "adjudication": {"$ref": "#/$defs/adjudication"},
+        "keyPoints": {
+          "description": "Points a complete answer includes, for self-checking. Not a scoring scheme.",
+          "type": "array",
+          "items": {
+            "description": "One point.",
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/localId", "description": "Unique among the key points."},
+              "text": {"$ref": "#/$defs/text", "description": "What a complete answer includes."},
+              "blockIds": {"description": "Blocks that explain it.", "type": "array", "items": {"$ref": "#/$defs/localId"}, "minItems": 1, "uniqueItems": true}
+            },
+            "required": ["id", "text", "blockIds"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "commonMistakes": {"description": "Mistakes to look out for.", "type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1},
+        "counterfactuals": {
+          "description": "How the answer would differ if something changed.",
+          "type": "array",
+          "items": {
+            "description": "One changed circumstance.",
+            "type": "object",
+            "properties": {
+              "change": {"$ref": "#/$defs/text", "description": "What is different."},
+              "effect": {"$ref": "#/$defs/text", "description": "How the answer changes."},
+              "references": {"$ref": "#/$defs/citations"}
+            },
+            "required": ["change", "effect"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "notes": {"description": "Further notes.", "type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1}
+      },
+      "required": ["ruling", "explanation"],
+      "additionalProperties": false
+    }
+  }
+}

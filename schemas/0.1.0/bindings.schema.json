@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/bindings.schema.json",
+  "title": "Open Rules Question Bindings",
+  "description": "Says exactly which files the collections named in a set of questions are.",
+  "type": "object",
+  "properties": {
+    "$schema": {"description": "Location of this schema, for editors.", "type": "string", "format": "uri"},
+    "format": {"const": "open-rules-question-bindings", "description": "Name of the format."},
+    "schemaVersion": {"const": "0.1.0", "description": "Version of the format."},
+    "id": {"$ref": "#/$defs/recordId", "description": "Identity of this set of bindings."},
+    "questionRights": {"$ref": "#/$defs/rights", "description": "Terms for questions that state none of their own."},
+    "collections": {
+      "description": "Every collection, by the name that references use.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/localId"},
+      "additionalProperties": {"$ref": "#/$defs/collection"}
+    },
+    "extensions": {"$ref": "#/$defs/extensions"}
+  },
+  "required": ["format", "schemaVersion", "collections"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"description": "Plain text with at least one visible character. Never HTML, code or required Markdown.", "type": "string", "pattern": "\\S"},
+    "recordId": {
+      "description": "Identity of a record. Case-sensitive text, compared exactly, never converted to a number.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:~/-]{0,199}$"
+    },
+    "localId": {"description": "Name of a part of this file. Case-sensitive.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"},
+    "pointer": {"description": "JSON Pointer (RFC 6901). Empty means the whole record.", "type": "string", "pattern": "^(/([^/~]|~[01])*)*$"},
+    "rights": {
+      "description": "Who made something and on what terms it may be used.",
+      "type": "object",
+      "properties": {
+        "license": {
+          "description": "The license, as an SPDX identifier or by name.",
+          "oneOf": [
+            {
+              "description": "A license with an SPDX identifier.",
+              "type": "object",
+              "properties": {
+                "spdx": {"description": "SPDX license identifier or expression, such as CC-BY-4.0.", "type": "string", "pattern": "^[A-Za-z0-9.+() -]+$"},
+                "url": {"description": "Where the license can be read.", "type": "string", "format": "uri"}
+              },
+              "required": ["spdx"],
+              "additionalProperties": false
+            },
+            {
+              "description": "Any other license.",
+              "type": "object",
+              "properties": {
+                "name": {"$ref": "#/$defs/text", "description": "Name of the license or terms."},
+                "url": {"description": "Where the terms can be read.", "type": "string", "format": "uri"}
+              },
+              "required": ["name"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "authors": {
+          "description": "Authors and contributors, in the order to credit them.",
+          "type": "array",
+          "items": {
+            "description": "One author or contributor.",
+            "type": "object",
+            "properties": {
+              "name": {"$ref": "#/$defs/text", "description": "Name to credit."},
+              "role": {"$ref": "#/$defs/text", "description": "What they did, such as author, editor or reviewer."},
+              "url": {"description": "Page about the person.", "type": "string", "format": "uri"}
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "copyright": {"$ref": "#/$defs/text", "description": "Copyright notice, as it must be shown."},
+        "attribution": {"$ref": "#/$defs/text", "description": "Credit line that must travel with the material."},
+        "url": {"description": "Where the material was first or officially published.", "type": "string", "format": "uri"}
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "extensions": {
+      "description": "Application data, under a reverse-DNS name the application controls. Must not change the meaning of any other field. Hidden from learners unless the application knows better.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9-]+(?:\\.[a-z0-9-]+)+$"},
+      "additionalProperties": {"type": "object"}
+    },
+    "sha256": {"description": "SHA-256 of the exact bytes of the file, in lowercase hexadecimal.", "type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "path": {
+      "description": "Path from the dataset root, with forward slashes. Must stay inside the root.",
+      "type": "string",
+      "pattern": "^(?!\\.{1,2}(/|$))[^/\\\\:\\x00-\\x1f]+(/(?!\\.{1,2}(/|$))[^/\\\\:\\x00-\\x1f]+)*$"
+    },
+    "collection": {
+      "description": "One collection of outside records.",
+      "type": "object",
+      "properties": {
+        "title": {"$ref": "#/$defs/text", "description": "Name to show."},
+        "format": {"$ref": "#/$defs/text", "description": "Format of the records, such as open-character-json-5e-2024."},
+        "formatVersion": {"$ref": "#/$defs/text", "description": "Exact version of that format. Never 'latest'."},
+        "version": {"$ref": "#/$defs/text", "description": "Version of the collection itself."},
+        "rights": {"$ref": "#/$defs/rights", "description": "License and credit of the records."},
+        "records": {
+          "description": "How a record is found.",
+          "oneOf": [
+            {
+              "description": "One file holds every record.",
+              "type": "object",
+              "properties": {
+                "type": {"const": "single-file"},
+                "path": {"$ref": "#/$defs/path"},
+                "sha256": {"$ref": "#/$defs/sha256"},
+                "pointer": {"$ref": "#/$defs/pointer", "description": "Where the list or map of records is in the file."},
+                "idPointer": {
+                  "$ref": "#/$defs/pointer",
+                  "description": "Where each record keeps its id, from the root of the record. Needed for a list. For a map, the member name is the id."
+                }
+              },
+              "required": ["type", "path", "sha256", "pointer"],
+              "additionalProperties": false
+            },
+            {
+              "description": "Each record has its own file.",
+              "type": "object",
+              "properties": {
+                "type": {"const": "files"},
+                "files": {
+                  "description": "Every record id with its file.",
+                  "type": "object",
+                  "propertyNames": {"$ref": "#/$defs/recordId"},
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "description": "One file.",
+                    "type": "object",
+                    "properties": {
+                      "path": {"$ref": "#/$defs/path"},
+                      "sha256": {"$ref": "#/$defs/sha256"},
+                      "rights": {"$ref": "#/$defs/rights", "description": "License and credit, when they differ from the collection's."}
+                    },
+                    "required": ["path", "sha256"],
+                    "additionalProperties": false
+                  }
+                },
+                "idPointer": {"$ref": "#/$defs/pointer", "description": "Where each record keeps its id, so that it can be checked."}
+              },
+              "required": ["type", "files"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "citationEntries": {
+          "description": "Where a record keeps its citation entries, for the entry of a citation.",
+          "type": "object",
+          "properties": {
+            "pointer": {"$ref": "#/$defs/pointer", "description": "The list of entries in the record."},
+            "idPointer": {"$ref": "#/$defs/pointer", "description": "Where each entry keeps its id, from the root of the entry."}
+          },
+          "required": ["pointer", "idPointer"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["format", "formatVersion", "records"],
+      "additionalProperties": false
+    }
+  }
+}

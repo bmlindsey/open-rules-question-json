@@ -1,0 +1,59 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/question.schema.json",
+  "format": "open-rules-question-json",
+  "schemaVersion": "0.1.0",
+  "id": "1046",
+  "revision": 1,
+  "title": "The leaning bookcase",
+  "context": {"system": "5e", "edition": "2024", "language": "en"},
+  "rights": {"license": {"spdx": "MIT"}, "authors": [{"name": "Open Rules Question JSON contributors"}]},
+  "scenario": "Oda wants to tip a tall bookcase over so that it blocks a doorway. The bookcase is heavy but already leans toward the door. The GM has not said how this works.",
+  "prompt": "You are the GM. How would you rule, and why?",
+  "participants": [
+    {"id": "oda", "label": "Oda", "kind": "character", "record": {"collection": "characters", "id": "3b0e4d52-6c1f-4a7e-9d38-51f2a86c7e10"}},
+    {"id": "bookcase", "label": "Bookcase", "kind": "object"}
+  ],
+  "facts": [{"id": "leaning", "kind": "5e-2024:situation", "label": "The bookcase already leans toward the door", "value": true, "subject": "bookcase"}],
+  "metadata": {
+    "learningObjective": "Choose a fair check and DC for something no rule covers exactly.",
+    "links": [{"ref": {"collection": "curriculum", "id": "setting-a-dc"}, "role": "practice-topic"}]
+  },
+  "answer": {
+    "ruling": "There is no single right number. Calling for a Strength check with a DC of about 10 to 15 is reasonable, and so is letting it succeed without a roll if nothing is at stake.",
+    "explanation": [
+      {
+        "id": "roll",
+        "title": "Decide whether to roll",
+        "text": "The GM asks for a check when the result is uncertain and matters. With enemies close by, it does. With all the time in the world, it may not.",
+        "references": [{"ref": {"collection": "rules", "id": "srd-5.2:rule/ability-check"}, "entry": "main", "role": "governing"}]
+      },
+      {
+        "id": "dc",
+        "title": "Choose the DC",
+        "text": "Pushing something heavy is Strength. The lean makes it easier than moving a bookcase that stands straight, so the DC belongs toward the easy end.",
+        "basis": {"factIds": ["leaning"], "blockIds": ["roll"]},
+        "references": [{"ref": {"collection": "rules", "id": "srd-5.2:rule/difficulty-class"}, "entry": "main", "role": "governing"}]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "blocked",
+        "kind": "5e-2024:blocked",
+        "label": "The doorway is blocked",
+        "subject": "bookcase",
+        "effect": {"type": "applied"},
+        "condition": {"text": "The check succeeds, or the GM asks for none.", "state": "open"},
+        "blockIds": ["roll", "dc"]
+      }
+    ],
+    "adjudication": {
+      "basis": "adjudicator-open",
+      "explanation": "No rule sets this DC. The GM weighs the weight of the bookcase against its lean.",
+      "alternatives": [
+        {"choice": "A Strength check with a DC from 10 to 15.", "consequence": "Oda may fail and lose the time spent.", "outcomeIds": ["blocked"]},
+        {"choice": "No check.", "consequence": "The bookcase falls and blocks the door.", "outcomeIds": ["blocked"]}
+      ]
+    },
+    "keyPoints": [{"id": "judgment", "text": "The GM decides, and says what makes it easier or harder.", "blockIds": ["dc"]}]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "topics": {
+    "ability-checks": {"name": "Ability checks"},
+    "attack-rolls": {"name": "Attack rolls"},
+    "area-damage": {"name": "Area damage"},
+    "reactions": {"name": "Reactions"},
+    "setting-a-dc": {"name": "Setting a Difficulty Class"},
+    "meets-or-beats": {"name": "Meeting the target exactly"},
+    "heroic-inspiration": {"name": "Heroic Inspiration"}
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/question.schema.json",
+  "format": "open-rules-question-json",
+  "schemaVersion": "0.1.0",
+  "id": "lantern-fleet/tide-7",
+  "revision": 1,
+  "title": "Heron and the tide",
+  "context": {"system": "Lantern Fleet", "variant": "two players", "language": "en"},
+  "rights": {
+    "license": {"name": "Lantern Fleet example terms: free to copy with credit"},
+    "authors": [{"name": "Open Rules Question JSON contributors", "role": "author"}],
+    "attribution": "Lantern Fleet is an invented game from the Open Rules Question JSON examples."
+  },
+  "scenario": "In this invented game, the Heron sails with a strength of either its hold or the total of its crew, whichever the captain prefers. The two crew numbers are on its card. The tide die has three faces: sun, moon and blank. On a moon, a ship's strength is halved and rounded up. A ship needs a strength of at least 3 to leave the harbor. The captain wants to leave.",
+  "prompt": "Which strength should the captain use, and does the Heron leave?",
+  "participants": [{"id": "heron", "label": "Heron", "kind": "object", "record": {"collection": "cards", "id": "27"}}],
+  "facts": [{"id": "needed", "kind": "fleet:strength-needed", "label": "Strength needed to leave", "value": 3}],
+  "rolls": [{"id": "tide", "purpose": "Tide die", "die": {"kind": "faces", "faces": ["sun", "moon", "blank"]}, "results": [{"id": "1", "value": "moon"}]}],
+  "answer": {
+    "ruling": "The crew. It gives 5 against 4 for the hold, and the moon halves 5 to 3, which is just enough to leave.",
+    "explanation": [
+      {
+        "id": "choose",
+        "title": "Compare the two strengths",
+        "text": "The hold gives 4. The crew gives 2 + 3 = 5, which is higher.",
+        "basis": {"records": [{"collection": "cards", "id": "27"}]},
+        "references": [{"source": "Lantern Fleet rulebook", "locator": "Setting sail, step 2", "role": "governing"}],
+        "calculations": [
+          {
+            "id": "hold",
+            "label": "Strength from the hold",
+            "method": "arithmetic",
+            "use": "alternative",
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {"label": "Hold", "value": 4, "source": {"type": "record", "participantId": "heron", "pointer": "/hold"}}
+              }
+            ],
+            "result": {"value": 4}
+          },
+          {
+            "id": "crew",
+            "label": "Strength from the crew",
+            "method": "arithmetic",
+            "use": "applied",
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {
+                  "label": "First sailor",
+                  "value": 2,
+                  "source": {"type": "record", "participantId": "heron", "pointer": "/crew/0", "assert": {"pointer": "/title", "value": "Heron"}}
+                }
+              },
+              {
+                "operation": "add",
+                "operand": {
+                  "label": "Second sailor",
+                  "value": 3,
+                  "source": {"type": "record", "participantId": "heron", "pointer": "/crew/1", "assert": {"pointer": "/title", "value": "Heron"}}
+                }
+              }
+            ],
+            "result": {"value": 5}
+          },
+          {
+            "id": "strength",
+            "label": "Better strength",
+            "method": "selection",
+            "use": "applied",
+            "criterion": "highest",
+            "candidates": [
+              {"label": "Hold", "value": 4, "source": {"type": "calculation", "calculationId": "hold"}},
+              {"label": "Crew", "value": 5, "source": {"type": "calculation", "calculationId": "crew"}}
+            ],
+            "selectedIndex": 1,
+            "result": {"value": 5}
+          }
+        ]
+      },
+      {
+        "id": "tide",
+        "title": "Apply the tide",
+        "text": "The die shows a moon, so the strength is halved and rounded up.",
+        "basis": {"rollIds": ["tide"], "blockIds": ["choose"]},
+        "references": [{"source": "Lantern Fleet rulebook", "locator": "Tides", "role": "exception"}],
+        "calculations": [
+          {
+            "id": "is-moon",
+            "label": "The tide is a moon",
+            "method": "comparison",
+            "use": "applied",
+            "left": {"label": "Tide die", "value": "moon", "source": {"type": "die", "rollId": "tide", "resultId": "1"}},
+            "operator": "eq",
+            "right": {
+              "label": "Face that halves",
+              "value": "moon",
+              "source": {"type": "constant", "reason": "The rule names this face.", "reference": {"source": "Lantern Fleet rulebook", "locator": "Tides"}}
+            },
+            "result": {"value": true}
+          },
+          {
+            "id": "halved",
+            "label": "Strength after the tide",
+            "method": "arithmetic",
+            "use": "applied",
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {"label": "Better strength", "value": 5, "source": {"type": "calculation", "calculationId": "strength"}}
+              },
+              {
+                "operation": "divide",
+                "operand": {"label": "Halve", "value": 2, "source": {"type": "constant", "reason": "A moon halves the strength."}},
+                "round": {"direction": "up", "multipleOf": 1}
+              }
+            ],
+            "result": {"value": 3},
+            "expression": "5 ÷ 2 = 2.5, rounded up to 3"
+          },
+          {
+            "id": "enough",
+            "label": "Strength is enough",
+            "method": "comparison",
+            "use": "applied",
+            "left": {"label": "Strength", "value": 3, "source": {"type": "calculation", "calculationId": "halved"}},
+            "operator": "ge",
+            "right": {"label": "Needed", "value": 3, "source": {"type": "fact", "factId": "needed"}},
+            "result": {"value": true}
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "leaves",
+        "kind": "fleet:leave-harbor",
+        "label": "The Heron leaves the harbor",
+        "subject": "heron",
+        "status": "succeeded",
+        "blockIds": ["tide"],
+        "calculationIds": ["enough"]
+      }
+    ],
+    "adjudication": {
+      "basis": "player-choice",
+      "explanation": "The captain may use either number. The hold would leave the Heron at 2, which is not enough.",
+      "alternatives": [
+        {"choice": "Use the crew.", "consequence": "The strength is 3 and the ship leaves.", "outcomeIds": ["leaves"]},
+        {"choice": "Use the hold.", "consequence": "The strength is 2 and the ship stays."}
+      ]
+    }
+  }
+}

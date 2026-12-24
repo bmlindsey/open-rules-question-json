@@ -1,0 +1,61 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/bindings.schema.json",
+  "format": "open-rules-question-bindings",
+  "schemaVersion": "0.1.0",
+  "id": "examples",
+  "questionRights": {"license": {"spdx": "MIT"}},
+  "collections": {
+    "characters": {
+      "title": "Example characters",
+      "format": "example-character",
+      "formatVersion": "1",
+      "rights": {"license": {"spdx": "MIT"}},
+      "records": {
+        "type": "files",
+        "files": {
+          "3b0e4d52-6c1f-4a7e-9d38-51f2a86c7e10": {"path": "data/oda.json", "sha256": "7191cf5f6ad015f20355a39c366087a7666761d0217e3721846ec4093464dc81"},
+          "8e5a2c90-17d4-4b63-a0f9-c2d71b3e4f65": {"path": "data/gate-guard.json", "sha256": "7f401b2219e4561f249506db90b8db7a0bc3d0d49b80bb3726f6fbbe8195afae"}
+        },
+        "idPointer": "/id"
+      }
+    },
+    "rules": {
+      "title": "Example rules index",
+      "format": "example-rules-index",
+      "formatVersion": "1",
+      "rights": {"license": {"spdx": "MIT"}},
+      "records": {
+        "type": "single-file",
+        "path": "data/rules.json",
+        "sha256": "82e670f8b56e76fa84bdd74639ccacd9156243df6684012f29805ab79e3e36bd",
+        "pointer": "/concepts",
+        "idPointer": "/id"
+      },
+      "citationEntries": {"pointer": "/citations", "idPointer": "/id"}
+    },
+    "curriculum": {
+      "title": "Example topics",
+      "format": "example-topics",
+      "formatVersion": "1",
+      "rights": {"license": {"spdx": "MIT"}},
+      "records": {
+        "type": "single-file",
+        "path": "data/topics.json",
+        "sha256": "ccc7f1c94ffb5120691132422fa08748b454b66a4bf26187a940ca38dcbc111f",
+        "pointer": "/topics"
+      }
+    },
+    "cards": {
+      "title": "Lantern Fleet ship cards",
+      "format": "lantern-fleet-cards",
+      "formatVersion": "2",
+      "rights": {"license": {"spdx": "MIT"}},
+      "records": {
+        "type": "single-file",
+        "path": "data/ship-cards.json",
+        "sha256": "dc206dbd3aba7defc3924e36fb7223463934ea4d9fc2a600d08f144a305ff6c1",
+        "pointer": "/cards"
+      }
+    }
+  }
+}

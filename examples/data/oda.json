@@ -1,0 +1,14 @@
+{
+  "id": "3b0e4d52-6c1f-4a7e-9d38-51f2a86c7e10",
+  "name": "Oda",
+  "statistics": {
+    "proficiencyBonus": {"value": 2},
+    "abilities": {"strength": {"modifier": {"value": 3}}, "dexterity": {"modifier": {"value": 1}}},
+    "skills": {"srd-5.2:skill/athletics": {"value": 5}},
+    "speeds": {"walk": {"value": 30}},
+    "attacks": [
+      {"key": "greatsword", "name": "Greatsword", "attackBonus": {"value": 5}, "damageBonus": {"value": 3}},
+      {"key": "flail", "name": "Flail", "attackBonus": {"value": 5}, "damageBonus": {"value": 3}}
+    ]
+  }
+}

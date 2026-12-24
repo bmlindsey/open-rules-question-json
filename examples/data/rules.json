@@ -1,0 +1,38 @@
+{
+  "note": "Invented for the examples. Names only, and the locations have not been checked against any book.",
+  "concepts": [
+    {
+      "id": "srd-5.2:rule/ability-check",
+      "name": "Ability Check",
+      "citations": [{"id": "main", "document": "Example rulebook", "heading": "Ability Check"}]
+    },
+    {"id": "srd-5.2:rule/advantage", "name": "Advantage", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Advantage"}]},
+    {"id": "srd-5.2:rule/armor-class", "name": "Armor Class", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Armor Class"}]},
+    {"id": "srd-5.2:rule/attack-roll", "name": "Attack Roll", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Attack Roll"}]},
+    {"id": "srd-5.2:rule/damage-roll", "name": "Damage Roll", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Damage Roll"}]},
+    {
+      "id": "srd-5.2:rule/difficulty-class",
+      "name": "Difficulty Class",
+      "citations": [{"id": "main", "document": "Example rulebook", "heading": "Difficulty Class"}]
+    },
+    {
+      "id": "srd-5.2:rule/heroic-inspiration",
+      "name": "Heroic Inspiration",
+      "citations": [{"id": "main", "document": "Example rulebook", "heading": "Heroic Inspiration"}]
+    },
+    {
+      "id": "srd-5.2:rule/opportunity-attack",
+      "name": "Opportunity Attacks",
+      "citations": [{"id": "main", "document": "Example rulebook", "heading": "Opportunity Attacks"}]
+    },
+    {"id": "srd-5.2:rule/proficiency", "name": "Proficiency", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Proficiency"}]},
+    {"id": "srd-5.2:rule/reaction", "name": "Reaction", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Reaction"}]},
+    {"id": "srd-5.2:rule/resistance", "name": "Resistance", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Resistance"}]},
+    {
+      "id": "srd-5.2:rule/saving-throw",
+      "name": "Saving Throw",
+      "citations": [{"id": "main", "document": "Example rulebook", "heading": "Saving Throw"}]
+    },
+    {"id": "srd-5.2:rule/reach", "name": "Reach", "citations": [{"id": "main", "document": "Example rulebook", "heading": "Reach"}]}
+  ]
+}
