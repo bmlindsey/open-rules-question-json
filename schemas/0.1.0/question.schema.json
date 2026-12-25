@@ -781,6 +781,7 @@
                 "save-result",
                 "attack-result",
                 "eligibility",
+                "roll-mode",
                 "damage",
                 "healing",
                 "hp",
@@ -885,6 +886,13 @@
               "damageType": false
             },
             "required": ["value", "change", "key", "subject"]
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"enum": ["roll-mode"]}}, "required": ["kind"]},
+          "then": {
+            "properties": {"value": {"enum": ["advantage", "disadvantage", "normal"]}, "unit": false, "key": false, "change": false, "damageType": false},
+            "required": ["value", "subject"]
           }
         },
         {

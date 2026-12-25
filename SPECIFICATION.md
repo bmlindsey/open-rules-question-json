@@ -90,7 +90,18 @@ If a character's attacks are reordered, `/statistics/attacks/0/attackBonus/value
 }
 ```
 
-All the pointers start at the same root. Prefer a stable key to a display name. A failed assertion is an error and must never be repaired silently. A pointer through a list without assertions gives a warning.
+All the pointers start at the same root. Prefer a stable key to a display name. A failed assertion is an error and must never be repaired silently.
+
+A pointer can pass through more than one list, and each place needs its own assertion. `/statistics/attacks/0/damage/0/bonus/value` depends on which attack comes first and on which damage comes first, so it needs two:
+
+```json
+"assertions": [
+  { "pointer": "/statistics/attacks/0/item", "equals": "greatsword" },
+  { "pointer": "/statistics/attacks/0/damage/0/dice", "equals": "2d6" }
+]
+```
+
+An assertion speaks only for the innermost list entry that it lies in. A place without one gives a warning. When the entries of a list have no key, assert something else that tells them apart, such as the dice.
 
 ## 5. The situation
 
@@ -208,7 +219,7 @@ A citation says where a rule is printed:
 - `book` is `phb-2024`, `dmg-2024`, `mm-2025`, `srd-5.2.1`, `basic-rules-2024` or an added word. It needs a `heading`.
 - `page` is the printed page. **Leave it out until someone has looked it up.** Never estimate one.
 - `url` may lead to the same passage online. It does not replace the heading.
-- `ref` names the rule in a rules reference, if there is one, and `citationId` names one of the printed locations listed there. A citation needs a `book`, a `ref` or both. If it has both, they must describe the same rule.
+- `ref` names the rule in a rules reference, if there is one, and `citationId` names one of the printed locations listed there. A citation needs a `book`, a `ref` or both. If it has both, they must describe the same rule. The `book`, `chapter`, `heading` and `page` written beside a `citationId` must be the ones listed there. Letter case, spacing and the style of quotation marks may differ.
 - `role` is `governing` for the rule that decides, `exception` for one that limits another, and `supporting` for background.
 
 **A citation copies no text and gives no permission to quote.** A quotation holds the exact words, and its `citationId` names the citation in the same explanation that says where they are. Its `license` and `attribution` state the terms. A checker cannot tell whether the words, the place or the permission are right.
@@ -263,6 +274,7 @@ Outcomes repeat the ruling as data. They change no record. Each has a `text`, an
 | `check-result`, `save-result` | `success` or `failure` | `subject` |
 | `attack-result` | `hit`, `miss` or `critical-hit`. `subject` attacks `object` | `subject` |
 | `eligibility` | `permitted`, `prohibited`, or `optional` when it may be done but need not be | |
+| `roll-mode` | `advantage`, `disadvantage` or `normal`: how `subject` rolls. `object` may name the target | `subject` |
 | `damage` | Hit Points of damage taken by `subject`. `damageType` may be given | `subject`, `unit` |
 | `healing` | Hit Points restored | `subject`, `unit` |
 | `hp`, `temporary-hp` | Hit Points afterwards | `subject`, `unit` |
@@ -272,6 +284,10 @@ Outcomes repeat the ruling as data. They change no record. Each has a `text`, an
 | `movement` | Distance moved, in `ft` | `subject`, `unit` |
 | `quantity` | Any other number, such as a new Armor Class | A name as `key` |
 | `other` | None. `text` says it all | |
+
+**A result must fit the comparisons it names.** When a check, save, attack or `eligibility` outcome names comparisons in `calculationIds`, `success`, `hit`, `critical-hit`, `permitted` and `optional` need all of them to be true. `failure`, `miss` and `prohibited` need at least one to be false. So write each comparison in the direction that favors the result: "total is at least the DC", not "total is below the DC". When something else decides, such as a natural 20 against a high Armor Class, name the explanation and not the comparison.
+
+**`roll-mode`** says how a D20 Test is rolled once everything that applies is counted. It is `normal` when nothing applies, when a benefit has ended, or when Advantage and Disadvantage cancel. `text` says which roll is meant.
 
 Different types of damage are separate outcomes. Whether something may be done and whether it was done are separate outcomes too.
 
@@ -307,7 +323,7 @@ A bindings file says exactly which files the collections are:
       "schemaVersion": "0.1.0",
       "file": { "path": "rules.json", "sha256": "…", "pointer": "/concepts" },
       "idPointer": "/id",
-      "citations": { "pointer": "/citations", "idPointer": "/id" }
+      "citations": { "pointer": "/citations", "idPointer": "/id", "locatorPointer": "/locator" }
     }
   ]
 }
@@ -315,7 +331,7 @@ A bindings file says exactly which files the collections are:
 
 - Use `records` when each record has its own file. Use `file` when one file holds them all: it is listed once, with one checksum, and `pointer` leads to the list or map of records.
 - `idPointer` says where each record keeps its id, so that it can be checked. A list needs it. In a map, the member name is the id.
-- `citations` says where a rules reference keeps its printed locations, so that a `citationId` can be checked.
+- `citations` says where a rules reference keeps its printed locations, so that a `citationId` can be checked. `locatorPointer` leads from one location to the part that holds its `book`, `chapter`, `heading` and `page`. Leave it out if the location itself holds them.
 - `schemaVersion` is the exact version of the records' format, never "latest". A record in its own file that states another `format` or `schemaVersion` is refused.
 - Paths start from the folder of the bindings file unless a tool is told otherwise. They use forward slashes and must not leave that folder, not even through a symbolic link.
 - `sha256` is the checksum of the exact bytes. A file that differs is not used. Git can change line endings, so a repository of bound files should turn that off.
@@ -346,15 +362,16 @@ A consistent question meets all of these:
 10. No two overrides change the same value of a participant, or a value inside another. An override differs from its baseline.
 11. No citation is listed twice in one explanation, and no topic twice in the same role.
 12. A quotation's citation says where the words are.
+13. A result fits the comparisons it names, as section 9 says.
 
 A fully resolved question also meets these:
 
 1. Every collection is bound, every file has the stated checksum, and every id leads to exactly one record.
 2. Every pointer leads to a single value that equals the one in the question, and every assertion holds.
-3. Every `citationId` of a rules reference exists.
+3. Every `citationId` of a rules reference exists, and the place written beside it is the one listed there. A location that gives an `endPage` covers every page up to it.
 4. No participant, material or input is itself a question in this format.
 
-**Warnings** mark what is probably a mistake: a revealing word in the label of a roll, a recorded value used although the scenario overrides it, a change that may be counted twice, and a pointer through a list without assertions.
+**Warnings** mark what is probably a mistake: a revealing word in the label of a roll, a recorded value used although the scenario overrides it, a change that may be counted twice, a place in a list that no assertion identifies, and a printed location that says too little to compare.
 
 `python scripts/validate.py` makes these checks. Its messages end in a code, such as `[wrong-target]`, that tools can rely on.
 
@@ -366,7 +383,7 @@ A question bank may ask for more than this format does, and check it separately.
 - calculations wherever arithmetic decides the answer
 - a learning objective and at least one `practice-topic`
 - certain characters, or certain books
-- assertions wherever a pointer goes through a list
+- assertions for every place in a list that a pointer passes through
 - a review by a second person before release
 
 ## 14. Versions

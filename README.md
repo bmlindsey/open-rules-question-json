@@ -4,7 +4,7 @@ An open JSON format for worked rules questions: a situation at the table, an ope
 
 - [`SPECIFICATION.md`](SPECIFICATION.md): what every section means
 - [`schemas/0.1.0/`](schemas/0.1.0): the JSON Schemas for questions and for bindings, which say where outside records are
-- [`examples/`](examples): seven questions
+- [`examples/`](examples): ten questions
 - [`tests/cases.json`](tests/cases.json): small changes to the examples, each with the finding it must give
 - [`CHANGELOG.md`](CHANGELOG.md) and [`NOTICE.md`](NOTICE.md)
 
@@ -30,8 +30,17 @@ The last command checks the examples and the test cases. GitHub runs it on every
 | [`past-the-ogre`](examples/past-the-ogre.json) | Opportunity Attacks: a ruling about reach and Reactions, without arithmetic |
 | [`leaning-bookcase`](examples/leaning-bookcase.json) | A question the DM decides |
 | [`borrowed-shield`](examples/borrowed-shield.json) | A new Armor Class that the learner works out, and a creature inside another record |
+| [`wet-ledge`](examples/wet-ledge.json) | Advantage and Disadvantage that cancel, and a die that is not rolled |
+| [`held-fast`](examples/held-fast.json) | A condition involving three creatures, and how it changes two attacks |
+| [`over-the-stream`](examples/over-the-stream.json) | Who is in range, and damage from a list inside another list |
 
 The page numbers in the examples have not been checked against the book yet.
+
+## Before a release
+
+1. The self-test passes.
+2. The ten pilot questions pass `--require-resolved` with the new version. They live in the question bank with their characters, not here, and are run from there. They show whether a change breaks real questions. If one no longer passes, fix the format or describe the change in the migration notes.
+3. `CHANGELOG.md` has the version and its date.
 
 ## Related projects
 

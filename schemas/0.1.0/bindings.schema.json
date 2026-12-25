@@ -72,7 +72,8 @@
           "type": "object",
           "properties": {
             "pointer": {"$ref": "#/$defs/pointer", "description": "The list, from the root of the record."},
-            "idPointer": {"$ref": "#/$defs/pointer", "description": "Where each entry keeps its id."}
+            "idPointer": {"$ref": "#/$defs/pointer", "description": "Where each entry keeps its id."},
+            "locatorPointer": {"$ref": "#/$defs/pointer", "description": "Where each entry keeps its book, chapter, heading and page. Leave it out if the entry itself holds them."}
           },
           "required": ["pointer", "idPointer"],
           "additionalProperties": false

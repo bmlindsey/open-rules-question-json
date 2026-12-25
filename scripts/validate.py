@@ -50,6 +50,10 @@ LEARNER_FIELDS = ("format", "schemaVersion", "ruleset", "id", "revision", "title
 # Words in the label of a roll that suggest how it turned out
 REVEALING = re.compile(r"\b(success\w*|succeeded|fail(ed|ure)|discarded|dropped|ignored|selected|chosen|kept|applied|used|unused|winning|losing)\b", re.I)
 
+# What a true comparison means for each kind of result
+FAVORABLE = {"check-result": {"success"}, "save-result": {"success"}, "attack-result": {"hit", "critical-hit"}, "eligibility": {"permitted", "optional"}}
+QUOTES = str.maketrans("\u2018\u2019\u201c\u201d", "''\"\"")
+
 
 # Reading
 
@@ -109,13 +113,25 @@ def follow(doc, pointer):
     return node
 
 
-def crosses_list(doc, pointer):
-    node = doc
+def list_entries(doc, pointer):
+    """The pointers to every list entry that a pointer passes through, outermost first."""
+    node, here, entries = doc, "", []
     for part in pointer.split("/")[1:]:
+        here += "/" + part
         if isinstance(node, list):
-            return True
+            entries.append(here)
         node = step_into(node, part)
-    return False
+    return entries
+
+
+def unprotected(doc, pointer, assertions):
+    """The list entries on the way that no assertion identifies. An assertion speaks only for the innermost entry it is in."""
+    entries = list_entries(doc, pointer)
+    covered = set()
+    for claim in assertions:
+        around = [entry for entry in entries if (claim["pointer"] + "/").startswith(entry + "/")]
+        covered.update(around[-1:])
+    return [entry for entry in entries if entry not in covered]
 
 
 def join(path, *parts):
@@ -137,6 +153,13 @@ def same(left, right):
     if is_number(left) and is_number(right):
         return Fraction(left) == Fraction(right)
     return type(left) is type(right) and left == right
+
+
+def plain(value):
+    """Text without differences that only typography makes: letter case, spacing and curly quotation marks."""
+    if not isinstance(value, str):
+        return value
+    return " ".join(value.translate(QUOTES).split()).casefold()
 
 
 def frozen(value):
@@ -305,16 +328,22 @@ class Bindings:
             return False
 
     def entry(self, ref, record, entry_id):
-        """Say what is wrong with the citationId of a citation, or return None."""
+        """Return (printed location, error code, message) for the citationId of a citation."""
         where = self.collections[ref["collection"]].get("citations")
         if not where:
-            return "citations-unbound", f"the bindings do not say where '{ref['collection']}' lists printed locations"
+            return None, "citations-unbound", f"the bindings do not say where '{ref['collection']}' lists printed locations"
         try:
             entries = follow(record, where["pointer"])
         except LookupError:
             entries = []
-        count = sum(self._has_id(e, where["idPointer"], entry_id) for e in entries) if isinstance(entries, list) else 0
-        return None if count == 1 else ("citation-missing", f"record '{ref['id']}' has {count} printed locations '{entry_id}'")
+        matches = [e for e in entries if self._has_id(e, where["idPointer"], entry_id)] if isinstance(entries, list) else []
+        if len(matches) != 1:
+            return None, "citation-missing", f"record '{ref['id']}' has {len(matches)} printed locations '{entry_id}'"
+        try:
+            place = follow(matches[0], where.get("locatorPointer", ""))
+        except LookupError:
+            place = None
+        return place if isinstance(place, dict) else {}, None, None
 
     def check_names(self):
         """Names and ids that are listed twice, which a schema cannot see."""
@@ -539,7 +568,7 @@ class Question:
         self.citations = self.index(join(where, "citations"), block.get("citations", []))
         for number, citation in enumerate(block.get("citations", [])):
             if "ref" in citation:
-                self.link(citation["ref"], join(where, "citations", number, "ref"), ("entry", citation["citationId"]) if "citationId" in citation else "reference")
+                self.link(citation["ref"], join(where, "citations", number, "ref"), ("entry", citation) if "citationId" in citation else "reference")
         self.unique([frozen({k: v for k, v in c.items() if k not in ("id", "role")}) for c in block.get("citations", [])], join(where, "citations"),
                     "duplicate-citation", "place")
         self.index(join(where, "quotations"), block.get("quotations", []))
@@ -581,6 +610,10 @@ class Question:
             for number, item in named:
                 self.expect(item.get("use") != "alternative", "alternative-used", join(where, "calculationIds", number),
                             f"calculation '{item['id']}' is an alternative, but this outcome is part of the ruling")
+        truths = [item["result"]["value"] for _, item in named if isinstance(item["result"]["value"], bool)]
+        if truths and outcome["kind"] in FAVORABLE:
+            self.expect(all(truths) == (outcome["value"] in FAVORABLE[outcome["kind"]]), "outcome-mismatch", join(where, "value"),
+                        f"{show(outcome['value'])} does not fit a comparison that is {show(all(truths))}")
         numbers = [item["result"] for _, item in named if is_number(item["result"]["value"])]
         if is_number(outcome.get("value")) and numbers:
             match = [r for r in numbers if same(r["value"], outcome["value"])]
@@ -780,8 +813,22 @@ class Question:
             return True
 
         def guard(record, pointer, assertions, where):
-            if not assertions and crosses_list(record, pointer):
-                self.warn("unprotected-position", where, "the pointer goes through a list, so assertions should say what is expected there", "resolution")
+            for entry in unprotected(record, pointer, assertions):
+                self.warn("unprotected-position", where, f"{entry} is a place in a list, so an assertion should say what is expected there", "resolution")
+
+        def compare_place(citation, place, where):
+            """The place written in a citation must be the one that its citationId leads to."""
+            written = [field for field in ("book", "chapter", "heading", "page") if field in citation]
+            shared = [field for field in written if field in place]
+            for field in shared:
+                if field == "page" and is_number(place["page"]) and is_number(place.get("endPage")):
+                    good = place["page"] <= citation["page"] <= place["endPage"]
+                else:
+                    good = same(plain(citation[field]), plain(place[field]))
+                if not good:
+                    fail("citation-mismatch", join(where, field), f"the rules reference has {show(place[field])}, not {show(citation[field])}")
+            if written and not shared:
+                self.warn("citation-not-compared", where, "the printed location has no book, chapter, heading or page to compare with", "resolution")
 
         for ref, where, use in self.links:
             record, code, message = self.bindings.record(ref)
@@ -791,9 +838,11 @@ class Question:
             elif use == "input" and isinstance(record, dict) and record.get("format") == QUESTION:
                 fail("question-as-input", where, "another question cannot supply facts or numbers")
             elif isinstance(use, tuple):
-                problem = self.bindings.entry(ref, record, use[1])
-                if problem:
-                    fail(problem[0], where, problem[1])
+                place, code, message = self.bindings.entry(ref, record, use[1]["citationId"])
+                if code:
+                    fail(code, where, message)
+                else:
+                    compare_place(use[1], place, where.rpartition("/")[0])
         lost = set()  # participants that could not be found inside their record
         for ref, _, pointer, assertions, where in self.marks:
             if frozen(ref) in broken:

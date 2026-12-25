@@ -1,0 +1,211 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "1051",
+  "revision": 1,
+  "title": "Over the stream",
+  "scenario": "Brakk holds a Handaxe (Light, Thrown, range 20/60) and wants to throw it across a stream. A bandit with AC 14 stands 15 feet away. A lookout stands 70 feet away. Neither has cover, Brakk uses no other features, and nothing else affects the attack. If Brakk attacks the bandit, the d20 shows 9. The damage die, if needed, shows 5.",
+  "prompt": "Which of the two can Brakk attack with the thrown Handaxe? What happens if Brakk attacks the bandit?",
+  "participants": [
+    {"id": "brakk", "name": "Brakk", "kind": "character", "record": {"collection": "adventurers", "id": "brakk"}},
+    {"id": "bandit", "name": "Bandit", "kind": "creature"},
+    {"id": "lookout", "name": "Lookout", "kind": "creature"}
+  ],
+  "facts": [
+    {"id": "bandit-distance", "kind": "distance", "subject": "brakk", "object": "bandit", "value": 15, "unit": "ft"},
+    {"id": "lookout-distance", "kind": "distance", "subject": "brakk", "object": "lookout", "value": 70, "unit": "ft"},
+    {"id": "bandit-ac", "kind": "armor-class", "subject": "bandit", "value": 14},
+    {
+      "id": "nothing-else",
+      "kind": "circumstance",
+      "subject": "brakk",
+      "value": "Neither target has cover, Brakk uses no other features, and nothing else affects the attack."
+    }
+  ],
+  "rolls": [
+    {"id": "attack", "label": "Attack against the bandit, if made", "purpose": "d20-test", "sides": 20, "results": [{"id": "d1", "value": 9}]},
+    {"id": "damage", "label": "Damage die, if needed", "purpose": "damage", "sides": 6, "results": [{"id": "d1", "value": 5}]}
+  ],
+  "learningObjective": "Check the range of a thrown weapon, then resolve the attack.",
+  "classifications": [
+    {"ref": {"collection": "topics", "id": "attack-rolls"}, "role": "practice-topic"},
+    {"ref": {"collection": "topics", "id": "thrown-weapons"}, "role": "practice-topic"}
+  ],
+  "answer": {
+    "ruling": "Brakk can attack the bandit but not the lookout, who is beyond the Handaxe's long range of 60 feet. Against the bandit, 14 hits AC 14 and deals 8 Slashing damage.",
+    "adjudication": {"kind": "mixed", "note": "The rules decide who is in range and what the attack does. The player decides whether Brakk attacks the bandit."},
+    "explanations": [
+      {
+        "id": "range",
+        "heading": "Check the range",
+        "text": "The first number of the range, 20 feet, is the normal range. The bandit is within it, so distance does not cause Disadvantage. The second number, 60 feet, is the limit. The lookout is beyond it and cannot be attacked.",
+        "factIds": ["bandit-distance", "lookout-distance"],
+        "citations": [{"id": "range", "role": "governing", "book": "phb-2024", "chapter": "Equipment", "heading": "Range", "page": 214}],
+        "calculations": [
+          {
+            "id": "bandit-in-range",
+            "label": "Bandit is within normal range",
+            "method": "comparison",
+            "left": {"label": "Distance to the bandit", "value": 15, "unit": "ft", "source": {"type": "fact", "factId": "bandit-distance"}},
+            "operator": "le",
+            "right": {
+              "label": "Normal range",
+              "value": 20,
+              "unit": "ft",
+              "source": {"type": "constant", "reason": "Normal range of a thrown Handaxe", "citationId": "range"}
+            },
+            "result": {"value": true}
+          },
+          {
+            "id": "lookout-in-range",
+            "label": "Lookout is within long range",
+            "method": "comparison",
+            "left": {"label": "Distance to the lookout", "value": 70, "unit": "ft", "source": {"type": "fact", "factId": "lookout-distance"}},
+            "operator": "le",
+            "right": {
+              "label": "Long range",
+              "value": 60,
+              "unit": "ft",
+              "source": {"type": "constant", "reason": "Long range of a thrown Handaxe", "citationId": "range"}
+            },
+            "result": {"value": false}
+          }
+        ]
+      },
+      {
+        "id": "attack",
+        "heading": "Resolve the attack",
+        "text": "A thrown melee weapon uses the same ability as in melee, here Strength. Brakk's bonus with the thrown Handaxe is +5, so the total is 14. That equals the bandit's AC, so it hits.",
+        "factIds": ["bandit-ac", "nothing-else"],
+        "rollIds": ["attack"],
+        "citations": [
+          {"id": "thrown", "role": "governing", "book": "phb-2024", "chapter": "Equipment", "heading": "Thrown", "page": 214},
+          {"id": "attack", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Attack Rolls", "page": 12}
+        ],
+        "calculations": [
+          {
+            "id": "attack-total",
+            "label": "Attack total",
+            "method": "arithmetic",
+            "steps": [
+              {"operation": "start", "operand": {"label": "d20", "value": 9, "source": {"type": "roll", "rollId": "attack", "resultId": "d1"}}},
+              {
+                "operation": "add",
+                "operand": {
+                  "label": "Attack bonus",
+                  "value": 5,
+                  "source": {
+                    "type": "record",
+                    "participant": "brakk",
+                    "pointer": "/attacks/1/attackBonus",
+                    "assertions": [{"pointer": "/attacks/1/key", "equals": "handaxe-thrown"}],
+                    "basis": "baseline"
+                  }
+                }
+              }
+            ],
+            "result": {"value": 14}
+          },
+          {
+            "id": "hits",
+            "label": "Total reaches the AC",
+            "method": "comparison",
+            "left": {"label": "Attack total", "value": 14, "source": {"type": "calculation", "calculationId": "attack-total"}},
+            "operator": "ge",
+            "right": {"label": "Bandit's AC", "value": 14, "source": {"type": "fact", "factId": "bandit-ac"}},
+            "result": {"value": true}
+          }
+        ]
+      },
+      {
+        "id": "damage",
+        "heading": "Work out the damage",
+        "text": "The weapon's damage die is added to Brakk's Strength modifier. The Proficiency Bonus is not added to damage.",
+        "rollIds": ["damage"],
+        "citations": [{"id": "damage", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Damage Rolls", "page": 27}],
+        "calculations": [
+          {
+            "id": "damage-total",
+            "label": "Slashing damage",
+            "method": "arithmetic",
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {"label": "Damage die", "value": 5, "unit": "hp", "source": {"type": "roll", "rollId": "damage", "resultId": "d1"}}
+              },
+              {
+                "operation": "add",
+                "operand": {
+                  "label": "Damage bonus",
+                  "value": 3,
+                  "source": {
+                    "type": "record",
+                    "participant": "brakk",
+                    "pointer": "/attacks/1/damage/0/bonus",
+                    "assertions": [{"pointer": "/attacks/1/key", "equals": "handaxe-thrown"}, {"pointer": "/attacks/1/damage/0/type", "equals": "slashing"}],
+                    "basis": "baseline"
+                  }
+                }
+              }
+            ],
+            "result": {"value": 8, "unit": "hp"}
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "bandit-yes",
+        "kind": "eligibility",
+        "text": "Brakk can attack the bandit.",
+        "subject": "brakk",
+        "object": "bandit",
+        "value": "permitted",
+        "explanationIds": ["range"],
+        "calculationIds": ["bandit-in-range"]
+      },
+      {
+        "id": "lookout-no",
+        "kind": "eligibility",
+        "text": "Brakk cannot attack the lookout with the Handaxe.",
+        "subject": "brakk",
+        "object": "lookout",
+        "value": "prohibited",
+        "explanationIds": ["range"],
+        "calculationIds": ["lookout-in-range"]
+      },
+      {
+        "id": "hit",
+        "kind": "attack-result",
+        "text": "The attack hits the bandit.",
+        "subject": "brakk",
+        "object": "bandit",
+        "value": "hit",
+        "when": "Brakk attacks the bandit.",
+        "explanationIds": ["attack"],
+        "calculationIds": ["hits"]
+      },
+      {
+        "id": "bandit-damage",
+        "kind": "damage",
+        "text": "The bandit takes 8 Slashing damage.",
+        "subject": "bandit",
+        "value": 8,
+        "unit": "hp",
+        "damageType": "slashing",
+        "when": "Brakk attacks the bandit.",
+        "explanationIds": ["damage"],
+        "calculationIds": ["damage-total"]
+      }
+    ],
+    "keyPoints": [
+      {"id": "limit", "text": "The second range number is a hard limit.", "explanationIds": ["range"]},
+      {"id": "strength", "text": "A thrown Handaxe still uses Strength.", "explanationIds": ["attack"]},
+      {"id": "once", "text": "Proficiency helps the attack, not the damage.", "explanationIds": ["damage"]}
+    ]
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
+}

@@ -1,0 +1,14 @@
+{
+  "note": "Invented for the examples. Only what the questions need, not full characters.",
+  "adventurers": [
+    {"id": "mira", "name": "Mira", "skills": {"acrobatics": 5}},
+    {
+      "id": "brakk",
+      "name": "Brakk",
+      "attacks": [
+        {"key": "handaxe-melee", "attackBonus": 5, "damage": [{"dice": "1d6", "bonus": 3, "type": "slashing"}]},
+        {"key": "handaxe-thrown", "attackBonus": 5, "damage": [{"dice": "1d6", "bonus": 3, "type": "slashing"}]}
+      ]
+    }
+  ]
+}

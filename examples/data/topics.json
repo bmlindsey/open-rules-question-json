@@ -7,6 +7,9 @@
     "area-damage": {"name": "Area damage"},
     "reactions": {"name": "Reactions"},
     "setting-a-dc": {"name": "Setting a Difficulty Class"},
-    "armor": {"name": "Armor and Shields"}
+    "armor": {"name": "Armor and Shields"},
+    "advantage": {"name": "Advantage and Disadvantage"},
+    "conditions": {"name": "Conditions"},
+    "thrown-weapons": {"name": "Thrown weapons"}
   }
 }
