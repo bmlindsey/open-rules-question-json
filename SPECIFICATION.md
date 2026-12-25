@@ -72,7 +72,7 @@ The lists of 5e words in this document are closed, so that a misspelled word is 
 | A damage type, such as `fire` | `srd-5.2:damage-type/fire` |
 | A skill, such as `sleight-of-hand` | `srd-5.2:skill/sleight-of-hand` |
 
-A condition or damage type is therefore never written as an added word with the prefix `srd-5.2`. The abilities have the same names in OCJSON.
+A condition, damage type or skill is therefore never written as an added word with the prefix `srd-5.2`. The abilities have the same names in OCJSON.
 
 ## 4. Outside records
 
@@ -148,10 +148,10 @@ Something the learner may look up before answering: a passage in a book, describ
 | `speed`, `movement-remaining` | 0 or more | `ft` | `subject` |
 | `armor-class`, `spell-save-dc` | Whole number | | `subject` |
 | `dc` | Whole number. `subject` may name what it is for | | |
-| `level` | 1 to 20 | | `subject` |
-| `exhaustion-level` | 0 to 6 | | `subject` |
-| `proficiency-bonus` | 2 to 9 | | `subject` |
-| `ability-score` | 1 to 30 | | `subject`, and the ability as `key` |
+| `level` | 1 or more. Usually up to 20 | | `subject` |
+| `exhaustion-level` | 0 or more. Usually up to 6 | | `subject` |
+| `proficiency-bonus` | 0 or more. Usually 2 to 9 | | `subject` |
+| `ability-score` | 0 or more. Usually 1 to 30 | | `subject`, and the ability as `key` |
 | `ability-modifier`, `save-bonus` | Whole number | | `subject`, and the ability as `key` |
 | `skill-bonus` | Whole number | | `subject`, and the skill as `key` |
 | `attack-bonus` | Whole number. `key` may name the weapon | | `subject` |
@@ -159,7 +159,9 @@ Something the learner may look up before answering: a passage in a book, describ
 | `quantity` | Any other number, such as an attack total or a weight | any | A name as `key` |
 | `circumstance` | Anything best said in words: timing, choices, effects, shapes, light | | |
 
-Abilities, skills, conditions and damage types are written in lowercase with hyphens, such as `sleight-of-hand`. The units are `ft`, `mi`, `lb`, `hp`, `cp`, `sp`, `ep`, `gp`, `pp`, `round`, `minute`, `hour` and `day`.
+Abilities, skills, conditions and damage types are written in lowercase with hyphens, such as `sleight-of-hand`. A resource or weapon in `key` is written as in the character record. The units are `ft`, `mi`, `lb`, `hp`, `cp`, `sp`, `ep`, `gp`, `pp`, `round`, `minute`, `hour` and `day`.
+
+**Homebrew.** An ability or skill that is not in the 2024 rules is an added word as `key`, written as in the character record: `my-setting:luck` for an ability and `my-setting:skill/seamanship` for a skill. A number outside the usual range is valid and gives a warning, because in most questions it is a typing mistake.
 
 There is no timeline. State what matters: whose turn it is, whether a Reaction is left, whether a choice comes before or after a roll.
 
@@ -384,7 +386,7 @@ A fully resolved question also meets these:
 3. Every `citationId` of a rules reference exists, and the place written beside it is the one listed there. A location that gives an `endPage` covers every page up to it.
 4. No participant, material or input is itself a question in this format.
 
-**Warnings** mark what is probably a mistake: a revealing word in the label of a roll, a recorded value used although the scenario overrides it, a change that may be counted twice, a place in a list that no assertion identifies, and a printed location that says too little to compare.
+**Warnings** mark what is probably a mistake: a number outside the usual range of its fact, a revealing word in the label of a roll, a recorded value used although the scenario overrides it, a change that may be counted twice, a place in a list that no assertion identifies, and a printed location that says too little to compare.
 
 `python scripts/validate.py` makes these checks. Its messages end in a code, such as `[wrong-target]`, that tools can rely on.
 

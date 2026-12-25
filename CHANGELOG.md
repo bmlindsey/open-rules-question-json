@@ -14,4 +14,5 @@ Changed after the first ten-question pilot:
 - A single bound file that states another format, format version or version than the bindings is refused.
 - A condition or damage type can no longer be written as an SRD content id. Use the word, such as `prone`.
 - The rules reference in the examples is a valid Open Rules Reference JSON corpus.
+- Facts can hold homebrew abilities and skills, and resource and weapon keys as a character record writes them. A level, ability score, Proficiency Bonus or Exhaustion level outside the usual range gives a warning, not an error.
 - Three examples based on pilot questions: `wet-ledge`, `held-fast` and `over-the-stream`.

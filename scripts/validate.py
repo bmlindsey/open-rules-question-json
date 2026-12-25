@@ -52,6 +52,8 @@ REVEALING = re.compile(r"\b(success\w*|succeeded|fail(ed|ure)|discarded|dropped|
 
 # What a true comparison means for each kind of result
 FAVORABLE = {"check-result": {"success"}, "save-result": {"success"}, "attack-result": {"hit", "critical-hit"}, "eligibility": {"permitted", "optional"}}
+# What the 2024 rules use. Homebrew may go beyond it, so a value outside gives a warning and not an error
+USUAL = {"level": (1, 20), "exhaustion-level": (0, 6), "proficiency-bonus": (2, 9), "ability-score": (1, 30)}
 QUOTES = str.maketrans("\u2018\u2019\u201c\u201d", "''\"\"")
 
 
@@ -507,6 +509,9 @@ class Question:
             where = join("/facts", number)
             self.check_pair(fact, where)
             self.check_value(fact["value"], fact.get("unit"), where)
+            low, high = USUAL.get(fact["kind"], (None, None))
+            if low is not None and not low <= fact["value"] <= high:
+                self.warn("unusual-value", join(where, "value"), f"{show(fact['value'])} is outside {low} to {high}, which only homebrew should be")
         for number, roll in enumerate(doc.get("rolls", [])):
             self.check_roll(roll, join("/rolls", number))
         for number, item in enumerate(doc.get("overrides", [])):
