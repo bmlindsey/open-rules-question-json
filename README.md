@@ -1,6 +1,6 @@
 # Open Rules Question JSON for 5e (2024)
 
-An open JSON format for worked rules questions: a situation at the table, an open question, and an answer that explains every step and cites the page where each rule is printed. It is made for testing and learning the fifth edition (2024) rules, and it belongs to no application. It does not reproduce the rules. Version 0.1.0.
+An open JSON format for worked rules questions: a situation at the table, an open question, and an answer that explains every step and cites the page where each rule is printed. It is made for testing and learning the fifth edition (2024) rules, and it belongs to no application. It does not reproduce the rules. Version 0.1.0, working draft.
 
 - [`SPECIFICATION.md`](SPECIFICATION.md): what every section means
 - [`schemas/0.1.0/`](schemas/0.1.0): the JSON Schemas for questions and for bindings, which say where outside records are

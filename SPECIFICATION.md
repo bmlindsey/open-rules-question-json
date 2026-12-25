@@ -1,6 +1,6 @@
 # Open Rules Question JSON Specification for 5e (2024)
 
-Version 0.1.0, 25 December 2026
+Version 0.1.0, working draft, 25 December 2026
 
 Open Rules Question JSON (ORQJSON) is a file format for one worked rules question for fifth edition (2024): a situation at the table, an open question about it, and an answer that explains every step and says where the rules are printed. A simple reader can show the question and the answer as text. A teaching tool can also show where each number came from and which rule decided each step.
 
@@ -388,7 +388,7 @@ A question bank may ask for more than this format does, and check it separately.
 
 ## 14. Versions
 
-The specification uses Semantic Versioning. A released version never changes, and neither does the address of its schema. During 0.x, a new minor version may break questions and then comes with migration notes. Each schema accepts only its own exact `schemaVersion`.
+The specification uses Semantic Versioning. A released version never changes, and neither does the address of its schema. Version 0.1.0 is not released yet, so its schema may still change. During 0.x, a new minor version may break questions and then comes with migration notes. Each schema accepts only its own exact `schemaVersion`.
 
 The version of the format, the `revision` of a question and the version of a collection are independent of each other.
 
