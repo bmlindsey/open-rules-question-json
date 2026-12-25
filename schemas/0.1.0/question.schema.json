@@ -60,6 +60,10 @@
       "type": "string",
       "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
     },
+    "addedTerm": {
+      "description": "A word for something that the list beside it does not have. The SRD prefix is refused, because the list already has every SRD word.",
+      "allOf": [{"$ref": "#/$defs/term"}, {"not": {"pattern": "^srd-5\\.2:"}}]
+    },
     "slug": {"description": "A lowercase name with hyphens.", "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
     "ref": {
       "description": "Points to a record in another collection. The bindings file says where the collection is.",
@@ -94,7 +98,7 @@
             "unconscious"
           ]
         },
-        {"$ref": "#/$defs/term"},
+        {"$ref": "#/$defs/addedTerm"},
         {"$ref": "#/$defs/ref"}
       ]
     },
@@ -104,7 +108,7 @@
         {
           "enum": ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"]
         },
-        {"$ref": "#/$defs/term"},
+        {"$ref": "#/$defs/addedTerm"},
         {"$ref": "#/$defs/ref"}
       ]
     },
@@ -161,13 +165,15 @@
           "anyOf": [{"enum": ["phb-2024", "dmg-2024", "mm-2024", "srd-5.2.1", "basic-rules-2024"]}, {"$ref": "#/$defs/term"}]
         },
         "chapter": {"$ref": "#/$defs/text", "description": "Chapter, as printed."},
-        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed."},
+        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed, including a tag in brackets."},
+        "entry": {"$ref": "#/$defs/text", "description": "The named part under the heading that holds the passage, such as a row of a table, when the heading covers several."},
         "page": {
           "description": "Printed page that holds the passage. Leave out until someone has checked it.",
           "type": "integer",
           "minimum": 1,
           "maximum": 9999
         },
+        "endPage": {"description": "Last page, when the passage runs on.", "type": "integer", "minimum": 1, "maximum": 9999},
         "url": {"description": "The same passage online.", "type": "string", "format": "uri"}
       },
       "required": ["id"],
@@ -176,7 +182,9 @@
       "dependentRequired": {
         "chapter": ["book"],
         "heading": ["book"],
+        "entry": ["book"],
         "page": ["book"],
+        "endPage": ["page"],
         "url": ["book"],
         "book": ["heading"],
         "pointer": ["ref"],
@@ -491,13 +499,15 @@
           "anyOf": [{"enum": ["phb-2024", "dmg-2024", "mm-2024", "srd-5.2.1", "basic-rules-2024"]}, {"$ref": "#/$defs/term"}]
         },
         "chapter": {"$ref": "#/$defs/text", "description": "Chapter, as printed."},
-        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed."},
+        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed, including a tag in brackets."},
+        "entry": {"$ref": "#/$defs/text", "description": "The named part under the heading that holds the passage, such as a row of a table, when the heading covers several."},
         "page": {
           "description": "Printed page that holds the passage. Leave out until someone has checked it.",
           "type": "integer",
           "minimum": 1,
           "maximum": 9999
         },
+        "endPage": {"description": "Last page, when the passage runs on.", "type": "integer", "minimum": 1, "maximum": 9999},
         "url": {"description": "The same passage online.", "type": "string", "format": "uri"},
         "ref": {"$ref": "#/$defs/ref", "description": "The rule in a rules reference, if there is one."},
         "citationId": {"$ref": "#/$defs/recordId", "description": "One of the printed locations that the record lists."}
@@ -505,7 +515,7 @@
       "required": ["id"],
       "additionalProperties": false,
       "anyOf": [{"required": ["book"]}, {"required": ["ref"]}],
-      "dependentRequired": {"chapter": ["book"], "heading": ["book"], "page": ["book"], "url": ["book"], "book": ["heading"], "citationId": ["ref"]}
+      "dependentRequired": {"chapter": ["book"], "heading": ["book"], "entry": ["book"], "page": ["book"], "endPage": ["page"], "url": ["book"], "book": ["heading"], "citationId": ["ref"]}
     },
     "quotation": {
       "description": "Words copied from a source that may be quoted.",

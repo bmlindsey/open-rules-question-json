@@ -291,19 +291,35 @@ class Bindings:
         record, code, message = self.read(entry)
         if code:
             return None, code, message
-        for field in ("format", "schemaVersion"):  # a record that states its own format must state the one that was bound
-            stated = record.get(field) if isinstance(record, dict) else None
-            if isinstance(stated, str) and stated != collection[field]:
-                return None, "wrong-format", f"'{record_id}' has {field} '{stated}', and '{name}' is bound as '{collection[field]}'"
+        code, message = self._stated(collection, record, f"'{record_id}'", ("format", "schemaVersion"))
+        if code:
+            return None, code, message
         return self._confirm(collection, record, record_id)
+
+    @staticmethod
+    def _stated(collection, contents, what, fields):
+        """A file that states its own format or version must state the one that was bound. Return (error code, message)."""
+        for field in fields:
+            stated = contents.get(field) if isinstance(contents, dict) else None
+            if isinstance(stated, str) and field in collection and stated != collection[field]:
+                return "wrong-version" if field == "version" else "wrong-format", \
+                    f"{what} has {field} '{stated}', and '{collection['name']}' is bound as '{collection[field]}'"
+        return None, None
 
     def _confirm(self, collection, record, record_id):
         if "idPointer" in collection and not self._has_id(record, collection["idPointer"], record_id):
             return None, "wrong-record", f"the record bound as '{record_id}' has another id"
         return record, None, None
 
-    def _from_file(self, collection, record_id):
+    def holder(self, collection):
+        """Return (contents, error code, message) for the one file that holds every record."""
         contents, code, message = self.read(collection["file"])
+        if not code:
+            code, message = self._stated(collection, contents, collection["file"]["path"], ("format", "schemaVersion", "version"))
+        return (None, code, message) if code else (contents, None, None)
+
+    def _from_file(self, collection, record_id):
+        contents, code, message = self.holder(collection)
         if code:
             return None, code, message
         try:
@@ -370,7 +386,7 @@ class Bindings:
                     if code:
                         self.found.add("resolution", code, join(where, "records", index), message)
                 continue
-            contents, code, message = self.read(collection["file"])
+            contents, code, message = self.holder(collection)
             if code:
                 self.found.add("resolution", code, join(where, "file"), message)
                 continue
@@ -458,6 +474,10 @@ class Question:
             self.link(value, join(where, field))
         self.expect(unit is None or is_number(value), "unit-without-number", join(where, "unit"), "only a number can have a unit")
 
+    def check_pages(self, item, where):
+        if "endPage" in item:
+            self.expect(item["endPage"] > item["page"], "page-range", join(where, "endPage"), "the last page must be higher than the first")
+
     def check_place(self, item, where):
         """Follow the outside link of a participant or a material, and the part of the record it names."""
         field = "record" if "record" in item else "ref"
@@ -482,6 +502,7 @@ class Question:
                         "only a participant of kind 'group' has a count")
         for number, material in enumerate(doc.get("materials", [])):
             self.check_place(material, join("/materials", number))
+            self.check_pages(material, join("/materials", number))
         for number, fact in enumerate(doc.get("facts", [])):
             where = join("/facts", number)
             self.check_pair(fact, where)
@@ -567,6 +588,7 @@ class Question:
             self.all_known(items, block, field, where, what)
         self.citations = self.index(join(where, "citations"), block.get("citations", []))
         for number, citation in enumerate(block.get("citations", [])):
+            self.check_pages(citation, join(where, "citations", number))
             if "ref" in citation:
                 self.link(citation["ref"], join(where, "citations", number, "ref"), ("entry", citation) if "citationId" in citation else "reference")
         self.unique([frozen({k: v for k, v in c.items() if k not in ("id", "role")}) for c in block.get("citations", [])], join(where, "citations"),
@@ -818,15 +840,16 @@ class Question:
 
         def compare_place(citation, place, where):
             """The place written in a citation must be the one that its citationId leads to."""
-            written = [field for field in ("book", "chapter", "heading", "page") if field in citation]
-            shared = [field for field in written if field in place]
+            written = [field for field in ("book", "chapter", "heading", "entry", "page", "endPage") if field in citation]
+            listed = {**place, "endPage": place.get("endPage", place["page"])} if "page" in place else place
+            shared = [field for field in written if field in listed]
             for field in shared:
-                if field == "page" and is_number(place["page"]) and is_number(place.get("endPage")):
-                    good = place["page"] <= citation["page"] <= place["endPage"]
+                if field in ("page", "endPage") and is_number(listed.get("page")) and is_number(listed["endPage"]):
+                    good = listed["page"] <= citation[field] <= listed["endPage"]
                 else:
-                    good = same(plain(citation[field]), plain(place[field]))
+                    good = same(plain(citation[field]), plain(listed[field]))
                 if not good:
-                    fail("citation-mismatch", join(where, field), f"the rules reference has {show(place[field])}, not {show(citation[field])}")
+                    fail("citation-mismatch", join(where, field), f"the rules reference has {show(listed[field])}, not {show(citation[field])}")
             if written and not shared:
                 self.warn("citation-not-compared", where, "the printed location has no book, chapter, heading or page to compare with", "resolution")
 

@@ -42,6 +42,7 @@ The last command checks the examples and the test cases. GitHub runs it on every
 
 ## Related projects
 
-[Open Character JSON](https://github.com/bmlindsey/open-character-json-5e-2024) describes fifth-edition (2024) characters. A question can take numbers from its records but does not need them. One of its example characters is copied unchanged to [`examples/data/`](examples/data).
+- [Open Character JSON](https://github.com/bmlindsey/open-character-json-5e-2024) describes fifth-edition (2024) characters. A question can take numbers from its records but does not need them. One of its example characters is copied unchanged to [`examples/data/`](examples/data).
+- [Open Rules Reference JSON](https://github.com/bmlindsey/open-rules-reference-json-5e-2024) lists where each rule is printed. A citation can lead to a place listed there but does not need to.
 
 Licensed under the [MIT License](LICENSE). This is an independent, unofficial project. It is compatible with fifth edition.

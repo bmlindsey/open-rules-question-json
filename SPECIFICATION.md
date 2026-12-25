@@ -64,9 +64,19 @@ One file holds one question.
 
 The lists of 5e words in this document are closed, so that a misspelled word is an error. Where the schema allows it, an added word can stand in for something the lists do not have. A reader that does not know an added word should show the text beside it.
 
+**The same thing in the other formats.** OCJSON and ORRJSON name things by content id, and this format uses the last part of that id as its word:
+
+| Here | Content id |
+| --- | --- |
+| A condition, such as `prone` | `srd-5.2:condition/prone` |
+| A damage type, such as `fire` | `srd-5.2:damage-type/fire` |
+| A skill, such as `sleight-of-hand` | `srd-5.2:skill/sleight-of-hand` |
+
+A condition or damage type is therefore never written as an added word with the prefix `srd-5.2`. The abilities have the same names in OCJSON.
+
 ## 4. Outside records
 
-A question can use records in other files, such as characters in [Open Character JSON](https://github.com/bmlindsey/open-character-json-5e-2024), creatures, a rules reference or a list of topics. It never has to. It names a record with a reference:
+A question can use records in other files, such as characters in [Open Character JSON](https://github.com/bmlindsey/open-character-json-5e-2024) (OCJSON), creatures, a rules reference in [Open Rules Reference JSON](https://github.com/bmlindsey/open-rules-reference-json-5e-2024) (ORRJSON) or a list of topics. It never has to. It names a record with a reference:
 
 ```json
 { "collection": "characters", "id": "6c1de0a4-52a5-4c0e-9a55-0d4c1c1a7e01" }
@@ -213,13 +223,15 @@ A scenario that leaves out a fact is incomplete. That is not DM discretion.
 A citation says where a rule is printed:
 
 ```json
-{ "id": "grappled", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Grappled", "page": 367 }
+{ "id": "grappled", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Grappled [Condition]", "page": 367 }
 ```
 
 - `book` is `phb-2024`, `dmg-2024`, `mm-2024`, `srd-5.2.1`, `basic-rules-2024` or an added word. It needs a `heading`.
-- `page` is the printed page. **Leave it out until someone has looked it up.** Never estimate one.
+- `heading` is written exactly as printed, including a tag in brackets.
+- `entry` is the named part under the heading that holds the passage, such as a row of a table or a trait of a species. Use it when the heading covers several.
+- `page` is the printed page, and `endPage` is the last one when the passage runs on. **Leave them out until someone has looked them up.** Never estimate one.
 - `url` may lead to the same passage online. It does not replace the heading.
-- `ref` names the rule in a rules reference, if there is one, and `citationId` names one of the printed locations listed there. A citation needs a `book`, a `ref` or both. If it has both, they must describe the same rule. The `book`, `chapter`, `heading` and `page` written beside a `citationId` must be the ones listed there. Letter case, spacing and the style of quotation marks may differ.
+- `ref` names the rule in a rules reference, if there is one, and `citationId` names one of the printed locations listed there. A citation needs a `book`, a `ref` or both. If it has both, they must describe the same rule. The `book`, `chapter`, `heading`, `entry` and pages written beside a `citationId` must be the ones listed there. Letter case, spacing and the style of quotation marks may differ.
 - `role` is `governing` for the rule that decides, `exception` for one that limits another, and `supporting` for background.
 
 **A citation copies no text and gives no permission to quote.** A quotation holds the exact words, and its `citationId` names the citation in the same explanation that says where they are. Its `license` and `attribution` state the terms. A checker cannot tell whether the words, the place or the permission are right.
@@ -331,8 +343,8 @@ A bindings file says exactly which files the collections are:
 
 - Use `records` when each record has its own file. Use `file` when one file holds them all: it is listed once, with one checksum, and `pointer` leads to the list or map of records.
 - `idPointer` says where each record keeps its id, so that it can be checked. A list needs it. In a map, the member name is the id.
-- `citations` says where a rules reference keeps its printed locations, so that a `citationId` can be checked. `locatorPointer` leads from one location to the part that holds its `book`, `chapter`, `heading` and `page`. Leave it out if the location itself holds them.
-- `schemaVersion` is the exact version of the records' format, never "latest". A record in its own file that states another `format` or `schemaVersion` is refused.
+- `citations` says where a rules reference keeps its printed locations, so that a `citationId` can be checked. `locatorPointer` leads from one location to the part that holds its `book`, `chapter`, `heading`, `entry`, `page` and `endPage`. Leave it out if the location itself holds them.
+- `schemaVersion` is the exact version of the records' format, never "latest". A file that states another `format` or `schemaVersion` is refused. `version` is the version of the collection itself. When one file holds every record and states a `version`, it must be the one that was bound.
 - Paths start from the folder of the bindings file unless a tool is told otherwise. They use forward slashes and must not leave that folder, not even through a symbolic link.
 - `sha256` is the checksum of the exact bytes. A file that differs is not used. Git can change line endings, so a repository of bound files should turn that off.
 
@@ -363,10 +375,11 @@ A consistent question meets all of these:
 11. No citation is listed twice in one explanation, and no topic twice in the same role.
 12. A quotation's citation says where the words are.
 13. A result fits the comparisons it names, as section 9 says.
+14. `endPage` is higher than `page`.
 
 A fully resolved question also meets these:
 
-1. Every collection is bound, every file has the stated checksum, and every id leads to exactly one record.
+1. Every collection is bound, every file has the stated checksum, format and version, and every id leads to exactly one record.
 2. Every pointer leads to a single value that equals the one in the question, and every assertion holds.
 3. Every `citationId` of a rules reference exists, and the place written beside it is the one listed there. A location that gives an `endPage` covers every page up to it.
 4. No participant, material or input is itself a question in this format.

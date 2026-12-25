@@ -1,20 +1,34 @@
 {
-  "note": "A small stand-in for a rules reference.",
+  "$schema": "https://bmlindsey.github.io/open-rules-reference-json-5e-2024/schemas/0.1.0/corpus.schema.json",
+  "format": "orrjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "question-examples",
+  "version": "0.1.0-draft.1",
+  "name": "Rules for the example questions",
+  "scope": "The two rules that the examples and tests link to. Everything else is left out, and no place is marked as checked here.",
+  "license": "MIT",
+  "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "sources": {
+    "srd-5.2.1": {"name": "System Reference Document 5.2.1", "medium": "pdf", "prefix": "srd-5.2", "license": "CC-BY-4.0", "url": "https://www.dndbeyond.com/srd"},
+    "phb-2024": {"name": "Player's Handbook (2024)", "medium": "print", "prefix": "phb-2024", "published": 2024}
+  },
   "concepts": [
     {
       "id": "srd-5.2:rule/ability-check",
       "name": "Ability Check",
       "citations": [
-        {"id": "glossary", "locator": {"book": "phb-2024", "chapter": "Rules Glossary", "heading": "Ability Check", "page": 360}},
-        {"id": "play", "locator": {"book": "phb-2024", "chapter": "Playing the Game", "heading": "Ability Checks", "page": 10}}
+        {"id": "phb-glossary", "locator": {"book": "phb-2024", "chapter": "Rules Glossary", "heading": "Ability Check", "page": 360}},
+        {"id": "phb-play", "locator": {"book": "phb-2024", "chapter": "Playing the Game", "heading": "Ability Checks", "page": 10, "endPage": 11}},
+        {"id": "srd-play", "locator": {"book": "srd-5.2.1", "chapter": "Playing the Game", "heading": "Ability Checks", "page": 6}}
       ]
     },
     {
       "id": "srd-5.2:rule/difficulty-class",
       "name": "Difficulty Class",
       "citations": [
-        {"id": "glossary", "locator": {"book": "phb-2024", "chapter": "Rules Glossary", "heading": "Difficulty Class", "page": 366}},
-        {"id": "play", "locator": {"book": "phb-2024", "chapter": "Playing the Game", "heading": "Difficulty Class", "page": 11}}
+        {"id": "phb-glossary", "locator": {"book": "phb-2024", "chapter": "Rules Glossary", "heading": "Difficulty Class", "page": 366}},
+        {"id": "phb-play", "locator": {"book": "phb-2024", "chapter": "Playing the Game", "heading": "Difficulty Class", "page": 11}}
       ]
     }
   ]
