@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Open Rules Question JSON files, and the bindings that go with them.
+"""Check Open Rules Question JSON files for 5e (2024), and the bindings that go with them.
 
 Usage: python scripts/validate.py [options] question.json [more.json ...]
        python scripts/validate.py bindings.json
@@ -14,8 +14,8 @@ Needs: pip install "jsonschema[format]"
   --dependencies      print the outside records and values that a question uses
 
 There are three checks: structure (the JSON Schema), consistency (SPECIFICATION.md
-section 11) and resolution (links to outside records). Whether a ruling is right
-under the rules of the game is not checked. Nothing is ever fetched or changed.
+section 12) and resolution (links to outside records). Whether a ruling is right
+under the 2024 rules is not checked. Nothing is ever fetched or changed.
 
 Exit codes: 0 passed, 1 failed, 2 wrong usage or unsupported version,
 3 links not checked although --require-resolved was given.
@@ -40,14 +40,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas"
 EXAMPLES = ROOT / "examples"
 CASES = ROOT / "tests" / "cases.json"
-QUESTION, BINDINGS = "open-rules-question-json", "open-rules-question-bindings"
+QUESTION, BINDINGS = "orqjson", "orqjson-bindings"
 FILES = {QUESTION: "question.schema.json", BINDINGS: "bindings.schema.json"}
 VERSIONS = ("0.1.0",)
 MAX_BYTES, MAX_DIGITS, MAX_EXPONENT = 20_000_000, 40, 30
 GATES = ("structure", "consistency", "resolution")
-LEARNER_FIELDS = ("format", "schemaVersion", "id", "revision", "title", "context", "rights", "scenario", "prompt",
-                  "participants", "materials", "facts", "overrides", "rolls")
-# Words in the purpose of a roll that suggest how it turned out
+LEARNER_FIELDS = ("format", "schemaVersion", "ruleset", "id", "revision", "title", "scenario", "prompt",
+                  "participants", "materials", "facts", "rolls", "overrides", "license", "authors", "attribution", "copyright", "sourceUrl")
+# Words in the label of a roll that suggest how it turned out
 REVEALING = re.compile(r"\b(success\w*|succeeded|fail(ed|ure)|discarded|dropped|ignored|selected|chosen|kept|applied|used|unused|winning|losing)\b", re.I)
 
 
@@ -226,10 +226,11 @@ class Bindings:
             self.found.add("structure", "unknown-format", "/format", f"the bindings must have format '{BINDINGS}'")
         if not self.found:
             self.doc = doc
+            self.check_names()
 
     @property
     def collections(self):
-        return self.doc.get("collections", {})
+        return {collection["name"]: collection for collection in self.doc.get("collections", [])}
 
     def read(self, entry):
         """Return (contents, error code, message) for a file entry with a path and a checksum."""
@@ -258,36 +259,42 @@ class Bindings:
         name, record_id = ref["collection"], ref["id"]
         if name not in self.collections:
             return None, "unbound", f"no collection named '{name}' is bound"
-        how = self.collections[name]["records"]
-        missing = None, "record-missing", f"'{name}' has no record '{record_id}'"
-        if how["type"] == "files":
-            if record_id not in how["files"]:
-                return missing
-            record, code, message = self.read(how["files"][record_id])
-            if code:
-                return None, code, message
-            if "idPointer" in how and not self._has_id(record, how["idPointer"], record_id):
-                return None, "wrong-record", f"the file bound to '{record_id}' holds a record with another id"
-            return record, None, None
-        contents, code, message = self.read(how)
+        collection = self.collections[name]
+        if "file" in collection:
+            return self._from_file(collection, record_id)
+        entry = next((entry for entry in collection["records"] if entry["id"] == record_id), None)
+        if entry is None:
+            return None, "record-missing", f"'{name}' has no record '{record_id}'"
+        record, code, message = self.read(entry)
+        if code:
+            return None, code, message
+        for field in ("format", "schemaVersion"):  # a record that states its own format must state the one that was bound
+            stated = record.get(field) if isinstance(record, dict) else None
+            if isinstance(stated, str) and stated != collection[field]:
+                return None, "wrong-format", f"'{record_id}' has {field} '{stated}', and '{name}' is bound as '{collection[field]}'"
+        return self._confirm(collection, record, record_id)
+
+    def _confirm(self, collection, record, record_id):
+        if "idPointer" in collection and not self._has_id(record, collection["idPointer"], record_id):
+            return None, "wrong-record", f"the record bound as '{record_id}' has another id"
+        return record, None, None
+
+    def _from_file(self, collection, record_id):
+        contents, code, message = self.read(collection["file"])
         if code:
             return None, code, message
         try:
-            holder = follow(contents, how["pointer"])
+            holder = follow(contents, collection["file"]["pointer"])
         except LookupError:
             holder = None
+        missing = None, "record-missing", f"'{collection['name']}' has no record '{record_id}'"
         if isinstance(holder, dict):
-            if record_id not in holder:
-                return missing
-            record = holder[record_id]
-            if "idPointer" in how and not self._has_id(record, how["idPointer"], record_id):
-                return None, "wrong-record", f"the record under '{record_id}' has another id"
-            return record, None, None
-        if not isinstance(holder, list) or "idPointer" not in how:
-            return None, "bindings-shape", f"'{name}' does not lead to a map of records, or to a list with an idPointer"
-        matches = [record for record in holder if self._has_id(record, how["idPointer"], record_id)]
+            return self._confirm(collection, holder[record_id], record_id) if record_id in holder else missing
+        if not isinstance(holder, list) or "idPointer" not in collection:
+            return None, "bindings-shape", f"'{collection['name']}' does not lead to a map of records, or to a list with an idPointer"
+        matches = [record for record in holder if self._has_id(record, collection["idPointer"], record_id)]
         if len(matches) > 1:
-            return None, "ambiguous", f"'{name}' has {len(matches)} records with id '{record_id}'"
+            return None, "ambiguous", f"'{collection['name']}' has {len(matches)} records with id '{record_id}'"
         return (matches[0], None, None) if matches else missing
 
     @staticmethod
@@ -298,41 +305,56 @@ class Bindings:
             return False
 
     def entry(self, ref, record, entry_id):
-        """Say what is wrong with a citation entry, or return None."""
-        where = self.collections[ref["collection"]].get("citationEntries")
+        """Say what is wrong with the citationId of a citation, or return None."""
+        where = self.collections[ref["collection"]].get("citations")
         if not where:
-            return "entries-unbound", f"the bindings do not say where '{ref['collection']}' keeps its citation entries"
+            return "citations-unbound", f"the bindings do not say where '{ref['collection']}' lists printed locations"
         try:
             entries = follow(record, where["pointer"])
         except LookupError:
             entries = []
         count = sum(self._has_id(e, where["idPointer"], entry_id) for e in entries) if isinstance(entries, list) else 0
-        return None if count == 1 else ("entry-missing", f"record '{ref['id']}' has {count} citation entries '{entry_id}'")
+        return None if count == 1 else ("citation-missing", f"record '{ref['id']}' has {count} printed locations '{entry_id}'")
+
+    def check_names(self):
+        """Names and ids that are listed twice, which a schema cannot see."""
+        names = set()
+        for number, collection in enumerate(self.doc.get("collections", [])):
+            where, ids = join("/collections", number), set()
+            if collection["name"] in names:
+                self.found.add("consistency", "duplicate-id", join(where, "name"), f"collection '{collection['name']}' is listed twice")
+            names.add(collection["name"])
+            for index, entry in enumerate(collection.get("records", [])):
+                if entry["id"] in ids:
+                    self.found.add("consistency", "duplicate-id", join(where, "records", index, "id"), f"record '{entry['id']}' is listed twice")
+                ids.add(entry["id"])
 
     def check_files(self):
         """Check every bound file and id, for a bindings file on its own."""
-        for name, collection in self.collections.items():
-            how, where = collection["records"], join("/collections", name, "records")
-            if how["type"] == "files":
-                for record_id in how["files"]:
-                    _, code, message = self.record({"collection": name, "id": record_id})
+        if self.found:
+            return
+        for number, collection in enumerate(self.doc.get("collections", [])):
+            where = join("/collections", number)
+            if "records" in collection:
+                for index, entry in enumerate(collection["records"]):
+                    _, code, message = self.record({"collection": collection["name"], "id": entry["id"]})
                     if code:
-                        self.found.add("resolution", code, join(where, "files", record_id), message)
+                        self.found.add("resolution", code, join(where, "records", index), message)
                 continue
-            contents, code, message = self.read(how)
+            contents, code, message = self.read(collection["file"])
             if code:
-                self.found.add("resolution", code, where, message)
+                self.found.add("resolution", code, join(where, "file"), message)
                 continue
             ids = []
             try:
-                holder = follow(contents, how["pointer"])
-                ids = list(holder) if isinstance(holder, dict) else [follow(record, how["idPointer"]) for record in holder]
+                holder = follow(contents, collection["file"]["pointer"])
+                ids = list(holder) if isinstance(holder, dict) else [follow(record, collection["idPointer"]) for record in holder]
             except (LookupError, TypeError):
-                self.found.add("resolution", "bindings-shape", where, "does not lead to records that all have an id")
+                self.found.add("resolution", "bindings-shape", join(where, "file"), "does not lead to records that all have an id")
             for record_id in dict.fromkeys(i for i in ids if isinstance(i, str)):
-                _, code, message = self.record({"collection": name, "id": record_id})
+                _, code, message = self.record({"collection": collection["name"], "id": record_id})
                 if code:
-                    self.found.add("resolution", code, where, message)
+                    self.found.add("resolution", code, join(where, "file"), message)
 
 
 # Consistency
@@ -342,22 +364,24 @@ class Question:
 
     def __init__(self, doc, found, bindings=None):
         self.doc, self.found, self.bindings = doc, found, bindings
-        self.links, self.values = [], []  # outside records and values in them, for the last check
+        self.links, self.values, self.marks = [], [], []  # outside records, values in them, and identities to confirm
         answer = doc["answer"]
         self.participants = self.index("/participants", doc.get("participants", []))
+        self.materials = self.index("/materials", doc.get("materials", []))
         self.facts = self.index("/facts", doc.get("facts", []))
-        self.overrides = self.index("/overrides", doc.get("overrides", []))
         self.rolls = self.index("/rolls", doc.get("rolls", []))
-        self.outcomes = self.index("/answer/outcomes", answer.get("outcomes", []))
+        self.given = self.index("/overrides", doc.get("overrides", []))
+        self.overrides = {**self.given}
+        self.index("/answer/overrides", answer.get("overrides", []), self.overrides)
+        self.index("/answer/outcomes", answer.get("outcomes", []))
         self.index("/answer/keyPoints", answer.get("keyPoints", []))
-        self.blocks = self.index("/answer/explanation", answer["explanation"])
-        calculations = [(join("/answer/explanation", b, "calculations", c), item)
-                        for b, block in enumerate(answer["explanation"]) for c, item in enumerate(block.get("calculations", []))]
+        self.explanations = self.index("/answer/explanations", answer["explanations"])
         self.calculations = {}
-        for where, item in calculations:
-            self.expect(item["id"] not in self.calculations, "duplicate-id", join(where, "id"), f"'{item['id']}' is already a calculation")
-            self.calculations.setdefault(item["id"], item)
-        self.done, self.results, self.inputs = set(), {}, {}
+        for number, block in enumerate(answer["explanations"]):
+            self.index(join("/answer/explanations", number, "calculations"), block.get("calculations", []), self.calculations)
+        self.targets = []  # (participant, pointer, override id)
+        self.replaced = {}  # die that no longer counts: die that replaced it
+        self.done, self.inputs = set(), {}
 
     def error(self, code, where, message):
         self.found.add("consistency", code, where, message)
@@ -370,8 +394,8 @@ class Question:
             self.error(code, where, message)
         return good
 
-    def index(self, where, items):
-        by_id = {}
+    def index(self, where, items, by_id=None):
+        by_id = {} if by_id is None else by_id
         for number, item in enumerate(items):
             self.expect(item["id"] not in by_id, "duplicate-id", join(where, number, "id"), f"'{item['id']}' is used twice")
             by_id.setdefault(item["id"], item)
@@ -405,28 +429,18 @@ class Question:
             self.link(value, join(where, field))
         self.expect(unit is None or is_number(value), "unit-without-number", join(where, "unit"), "only a number can have a unit")
 
-    def check_qualifiers(self, item, where):
-        for number, qualifier in enumerate(item.get("qualifiers", [])):
-            self.check_value(qualifier["value"], None, join(where, "qualifiers", number))
+    def check_place(self, item, where):
+        """Follow the outside link of a participant or a material, and the part of the record it names."""
+        field = "record" if "record" in item else "ref"
+        if field in item:
+            self.link(item[field], join(where, field), "input")
+            if "pointer" in item:
+                self.marks.append((item[field], "", item["pointer"], item.get("assertions", []), where))
 
-    def check_citation(self, citation, where):
-        if "ref" in citation:
-            self.links.append((citation["ref"], join(where, "ref"), ("entry", citation["entry"]) if "entry" in citation else "reference"))
-
-    def check_citations(self, item, where):
-        citations = item.get("references", [])
-        for number, citation in enumerate(citations):
-            self.check_citation(citation, join(where, "references", number))
-        self.unique([frozen({k: v for k, v in c.items() if k != "role"}) for c in citations], join(where, "references"),
-                    "duplicate-citation", "citation")
-
-    def check_adjudication(self, item, where):
-        ruling = item.get("adjudication")
-        if ruling:
-            where = join(where, "adjudication")
-            self.all_known(self.facts, ruling, "factIds", where, "fact")
-            for number, choice in enumerate(ruling.get("alternatives", [])):
-                self.all_known(self.outcomes, choice, "outcomeIds", join(where, "alternatives", number), "outcome")
+    def owner(self, participant):
+        """The record of a participant, and where the participant is inside it."""
+        person = self.participants[participant]
+        return person.get("record"), person.get("pointer", "")
 
     # What the learner sees
 
@@ -434,142 +448,144 @@ class Question:
         doc = self.doc
         for number, person in enumerate(doc.get("participants", [])):
             where = join("/participants", number)
-            if "record" in person:
-                self.link(person["record"], join(where, "record"), "input")
-            self.expect("count" not in person or person.get("kind") == "group", "count-without-group", join(where, "count"),
+            self.check_place(person, where)
+            self.expect("memberCount" not in person or person["kind"] == "group", "count-without-group", join(where, "memberCount"),
                         "only a participant of kind 'group' has a count")
-        materials = doc.get("materials", [])
-        for number, material in enumerate(materials):
-            self.link(material["ref"], join("/materials", number, "ref"), "input")
-        self.unique([frozen(m["ref"]) for m in materials], "/materials", "duplicate-reference", "record")
+        for number, material in enumerate(doc.get("materials", [])):
+            self.check_place(material, join("/materials", number))
         for number, fact in enumerate(doc.get("facts", [])):
             where = join("/facts", number)
             self.check_pair(fact, where)
             self.check_value(fact["value"], fact.get("unit"), where)
-            self.check_qualifiers(fact, where)
         for number, roll in enumerate(doc.get("rolls", [])):
             self.check_roll(roll, join("/rolls", number))
-        self.check_overrides()
+        for number, item in enumerate(doc.get("overrides", [])):
+            self.check_override(item, join("/overrides", number))
 
     def check_roll(self, roll, where):
-        if "participantId" in roll:
-            self.known(self.participants, roll["participantId"], join(where, "participantId"), "participant")
         self.index(join(where, "results"), roll["results"])
-        self.check_qualifiers(roll, where)
-        die = roll["die"]
         for number, result in enumerate(roll["results"]):
-            value = result["value"]
-            if die["kind"] == "integer":
-                possible = isinstance(value, int) and 1 <= value <= die["sides"]
-            else:
-                possible = any(same(value, face) for face in die["faces"])
-            self.expect(possible, "impossible-roll", join(where, "results", number, "value"), f"this die cannot show {show(value)}")
-        hint = REVEALING.search(roll["purpose"])
+            self.expect(result["value"] <= roll["sides"], "impossible-roll", join(where, "results", number, "value"),
+                        f"a d{roll['sides']} cannot show {show(result['value'])}")
+        hint = REVEALING.search(roll["label"])
         if hint:
-            self.warn("revealing-roll", join(where, "purpose"), f"'{hint.group()}' may give away the answer")
+            self.warn("revealing-roll", join(where, "label"), f"'{hint.group()}' may give away the answer")
 
-    def check_overrides(self):
-        targets = {}
-        for number, item in enumerate(self.doc.get("overrides", [])):
-            where, target = join("/overrides", number), item["target"]
-            self.all_known(self.facts, item, "factIds", where, "fact")
-            self.check_citations(item, where)
-            self.check_value(item["effective"], item.get("unit"), where, "effective")
-            if "baseline" in item:
-                self.expect(not same(item["baseline"], item["effective"]), "override-without-change", join(where, "effective"),
-                            "the effective value is the same as the baseline")
-                self.expect(type(item["baseline"]) is type(item["effective"]) or is_number(item["baseline"]) and is_number(item["effective"]),
-                            "value-type", join(where, "effective"), "the baseline and the effective value have different types")
-            if not self.known(self.participants, item["participantId"], join(where, "participantId"), "participant"):
-                continue
-            ref = target.get("ref") or self.participants[item["participantId"]].get("record")
-            if not self.expect(ref, "no-record", join(where, "target"), "the participant has no record, so state the value as a fact"):
-                continue
-            if "ref" in target:
-                self.link(ref, join(where, "target", "ref"), "input")
-            key = (item["participantId"], frozen(ref), target["pointer"])
-            self.expect(key not in targets, "duplicate-override", join(where, "target"), "this value is already overridden")
-            targets.setdefault(key, item["id"])
-            self.values.append({"ref": ref, "pointer": target["pointer"], "assert": target.get("assert"), "where": join(where, "target"),
-                                "value": item.get("baseline"), "override": True})
-        self.targets = targets
+    def check_override(self, item, where):
+        pointer = item["target"]["pointer"]
+        self.all_known(self.facts, item, "factIds", where, "fact")
+        self.check_value(item["value"], item.get("unit"), where)
+        if "baseline" in item:
+            self.expect(not same(item["baseline"], item["value"]), "override-without-change", join(where, "value"), "the value is the same as the baseline")
+            self.expect(type(item["baseline"]) is type(item["value"]) or is_number(item["baseline"]) and is_number(item["value"]),
+                        "value-type", join(where, "value"), "the baseline and the value have different types")
+        if not self.known(self.participants, item["participant"], join(where, "participant"), "participant"):
+            return
+        ref, root = self.owner(item["participant"])
+        if not self.expect(ref, "no-record", join(where, "participant"), "the participant has no record, so state the value as a fact"):
+            return
+        for person, other, name in self.targets:
+            inside = (other + "/").startswith(pointer + "/") or (pointer + "/").startswith(other + "/")
+            self.expect(person != item["participant"] or not inside, "duplicate-override", join(where, "target"), f"override '{name}' already changes this value")
+        self.targets.append((item["participant"], pointer, item["id"]))
+        self.values.append({"ref": ref, "root": root, "pointer": pointer, "assertions": item["target"].get("assertions", []),
+                            "where": join(where, "target"), "value": item.get("baseline"), "override": True})
 
     # The answer
 
     def check_answer(self):
         answer = self.doc["answer"]
-        links = self.doc.get("metadata", {}).get("links", [])
+        links = self.doc.get("classifications", [])
         for number, item in enumerate(links):
-            self.link(item["ref"], join("/metadata/links", number, "ref"))
-            self.check_qualifiers(item, join("/metadata/links", number))
-        self.unique([(frozen(item["ref"]), item["role"]) for item in links], "/metadata/links", "duplicate-link", "record and role")
-        earlier = set()
-        for number, block in enumerate(answer["explanation"]):
-            where = join("/answer/explanation", number)
-            self.check_citations(block, where)
-            for index, item in enumerate(block.get("calculations", [])):
-                self.check_calculation(item, join(where, "calculations", index))
-            self.check_basis(block.get("basis", {}), join(where, "basis"), earlier)
-            for index, quote in enumerate(block.get("quotes", [])):
-                here = join(where, "quotes", index, "reference")
-                self.check_citation(quote["reference"], here)
-                self.expect({"entry", "locator"} & set(quote["reference"]), "quote-without-place", here,
-                            "a quotation needs an entry or a locator")
-            earlier.add(block["id"])
+            self.link(item["ref"], join("/classifications", number, "ref"))
+        self.unique([(frozen(item["ref"]), item["role"]) for item in links], "/classifications", "duplicate-classification", "record and role")
+        for number, item in enumerate(answer.get("overrides", [])):
+            where = join("/answer/overrides", number)
+            self.check_override(item, where)
+            if "explanationId" in item:
+                self.known(self.explanations, item["explanationId"], join(where, "explanationId"), "explanation")
+            elif self.known(self.calculations, item["calculationId"], join(where, "calculationId"), "calculation"):
+                result = self.calculations[item["calculationId"]]["result"]
+                self.expect(same(result["value"], item["value"]), "override-mismatch", join(where, "value"),
+                            f"the calculation gives {show(result['value'])}, not {show(item['value'])}")
+                self.expect(self.calculations[item["calculationId"]].get("use") != "alternative", "alternative-used", join(where, "calculationId"),
+                            "the calculation is an alternative")
+        self.check_replaced_dice(answer.get("replacedDice", []))
+        for number, block in enumerate(answer["explanations"]):
+            self.check_explanation(block, join("/answer/explanations", number))
         for number, outcome in enumerate(answer.get("outcomes", [])):
             self.check_outcome(outcome, join("/answer/outcomes", number))
         for number, point in enumerate(answer.get("keyPoints", [])):
-            self.all_known(self.blocks, point, "blockIds", join("/answer/keyPoints", number), "block")
-        for number, change in enumerate(answer.get("counterfactuals", [])):
-            self.check_citations(change, join("/answer/counterfactuals", number))
-        self.check_adjudication(answer, "/answer")
+            self.all_known(self.explanations, point, "explanationIds", join("/answer/keyPoints", number), "explanation")
 
-    def check_basis(self, basis, where, earlier):
-        self.all_known(self.facts, basis, "factIds", where, "fact")
-        self.all_known(self.overrides, basis, "overrideIds", where, "override")
-        self.all_known(self.rolls, basis, "rollIds", where, "roll")
-        for number, ref in enumerate(basis.get("records", [])):
-            self.link(ref, join(where, "records", number))
-        for field, items, before, what in (("calculationIds", self.calculations, self.done, "calculation"),
-                                           ("blockIds", self.blocks, earlier, "block")):
-            for number, name in enumerate(basis.get(field, [])):
-                here = join(where, field, number)
-                if self.known(items, name, here, what):
-                    self.expect(name in before, "later-reference", here, f"{what} '{name}' does not come before this step")
+    def check_replaced_dice(self, items):
+        for number, item in enumerate(items):
+            where = join("/answer/replacedDice", number)
+            if "explanationId" in item:
+                self.known(self.explanations, item["explanationId"], join(where, "explanationId"), "explanation")
+            old, new = (self.die(item[field], join(where, field)) for field in ("die", "replacement"))
+            if old is None or new is None:
+                continue
+            self.expect(self.rolls[old[0]]["sides"] == self.rolls[new[0]]["sides"], "replacement", where, "the two dice have different numbers of sides")
+            self.expect(old not in self.replaced, "replacement", join(where, "die"), "this die was already replaced")
+            self.expect(new not in self.replaced.values(), "replacement", join(where, "replacement"), "this die already replaces another one")
+            self.expect(new != old and new not in self.replaced, "replacement", join(where, "replacement"), "this die no longer counts")
+            self.replaced.setdefault(old, new)
+
+    def check_explanation(self, block, where):
+        for field, items, what in (("factIds", self.facts, "fact"), ("rollIds", self.rolls, "roll"), ("materialIds", self.materials, "material"),
+                                   ("participantIds", self.participants, "participant")):
+            self.all_known(items, block, field, where, what)
+        self.citations = self.index(join(where, "citations"), block.get("citations", []))
+        for number, citation in enumerate(block.get("citations", [])):
+            if "ref" in citation:
+                self.link(citation["ref"], join(where, "citations", number, "ref"), ("entry", citation["citationId"]) if "citationId" in citation else "reference")
+        self.unique([frozen({k: v for k, v in c.items() if k not in ("id", "role")}) for c in block.get("citations", [])], join(where, "citations"),
+                    "duplicate-citation", "place")
+        self.index(join(where, "quotations"), block.get("quotations", []))
+        for number, quote in enumerate(block.get("quotations", [])):
+            here = join(where, "quotations", number, "citationId")
+            if self.known(self.citations, quote["citationId"], here, "citation in this explanation"):
+                self.expect({"book", "citationId"} & set(self.citations[quote["citationId"]]), "quote-without-place", here,
+                            "the citation does not say where the words are")
+        for number, name in enumerate(block.get("calculationIds", [])):
+            here = join(where, "calculationIds", number)
+            if self.known(self.calculations, name, here, "calculation"):
+                self.expect(name in self.done, "later-reference", here, f"calculation '{name}' does not come before this explanation")
+        for number, item in enumerate(block.get("calculations", [])):
+            self.check_calculation(item, join(where, "calculations", number))
+        self.done.add(("explanation", block["id"]))
+        for number, name in enumerate(block.get("overrideIds", [])):
+            here = join(where, "overrideIds", number)
+            if self.known(self.overrides, name, here, "override"):
+                self.check_ready(name, here)
+
+    def check_ready(self, name, where):
+        """An override from the answer counts only after the step that establishes it."""
+        item = self.overrides[name]
+        if name in self.given:
+            return True
+        step = item["calculationId"] if "calculationId" in item else ("explanation", item["explanationId"])
+        return self.expect(step in self.done, "later-reference", where, f"override '{name}' is not established yet")
 
     def check_outcome(self, outcome, where):
         self.check_pair(outcome, where)
-        self.check_qualifiers(outcome, where)
-        self.check_adjudication(outcome, where)
-        self.all_known(self.blocks, outcome, "blockIds", where, "block")
+        self.all_known(self.explanations, outcome, "explanationIds", where, "explanation")
         self.all_known(self.calculations, outcome, "calculationIds", where, "calculation")
-        condition, effect = outcome.get("condition", {}), outcome.get("effect", {})
-        if "calculationId" in condition:
-            here, name = join(where, "condition", "calculationId"), condition["calculationId"]
-            if self.known(self.calculations, name, here, "calculation"):
-                result = self.calculations[name]["result"]["value"]
-                if self.expect(isinstance(result, bool), "value-type", here, "a condition needs a calculation that is true or false"):
-                    self.expect(condition["state"] == ("met" if result else "not-met"), "condition-mismatch", join(where, "condition", "state"),
-                                f"the calculation is {show(result)}, but the condition is '{condition['state']}'")
-        if effect.get("type") in ("value", "applied", "removed") and "value" in effect:
-            self.check_value(effect["value"], effect.get("unit"), join(where, "effect"))
-        if "from" in effect:
-            self.expect(Fraction(effect["from"]) + Fraction(effect["amount"]) == Fraction(effect["to"]), "change-mismatch", join(where, "effect", "to"),
-                        f"{show(effect['from'])} changed by {show(effect['amount'])} is not {show(effect['to'])}")
-        used = [(name, join(where, "calculationIds", i)) for i, name in enumerate(outcome.get("calculationIds", []))]
-        if "calculationId" in effect:
-            here, name = join(where, "effect", "calculationId"), effect["calculationId"]
-            if self.known(self.calculations, name, here, "calculation"):
-                used.append((name, here))
-                result = self.calculations[name]["result"]
-                stated = effect["value"] if effect["type"] == "value" else abs(effect["amount"])
-                self.expect(same(stated, result["value"]), "effect-mismatch", here, f"the outcome says {show(stated)}, and the calculation {show(result['value'])}")
-                self.same_unit(effect.get("unit"), result.get("unit"), here)
-        if condition.get("state", "met") == "met":
-            for name, here in used:
-                if name in self.calculations:
-                    self.expect(self.calculations[name]["use"] == "applied", "alternative-used", here,
-                                f"calculation '{name}' is an alternative, but this outcome is part of the ruling")
+        if "value" in outcome:
+            self.check_value(outcome["value"], outcome.get("unit"), where)
+        if isinstance(outcome.get("damageType"), dict):
+            self.link(outcome["damageType"], join(where, "damageType"))
+        named = [(i, self.calculations[name]) for i, name in enumerate(outcome.get("calculationIds", [])) if name in self.calculations]
+        if outcome.get("branch") != "alternative":
+            for number, item in named:
+                self.expect(item.get("use") != "alternative", "alternative-used", join(where, "calculationIds", number),
+                            f"calculation '{item['id']}' is an alternative, but this outcome is part of the ruling")
+        numbers = [item["result"] for _, item in named if is_number(item["result"]["value"])]
+        if is_number(outcome.get("value")) and numbers:
+            match = [r for r in numbers if same(r["value"], outcome["value"])]
+            if self.expect(match, "outcome-mismatch", join(where, "value"), f"no calculation it names gives {show(outcome['value'])}"):
+                self.same_unit(outcome.get("unit"), match[0].get("unit"), join(where, "unit"))
 
     # Calculations
 
@@ -584,7 +600,6 @@ class Question:
         except ArithmeticError as error:
             self.error("arithmetic", where, str(error))
             result, unit = None, None
-        self.check_qualifiers(item, where)
         stated, inputs = item["result"], self.inputs[item["id"]]
         self.check_value(stated["value"], stated.get("unit"), join(where, "result"))
         # A result is compared only when every input was sound, so that one mistake gives one finding
@@ -592,16 +607,9 @@ class Question:
             self.expect(same(result, stated["value"]), "result-mismatch", join(where, "result", "value"),
                         f"the calculation gives {show(result)}, not {show(stated['value'])}")
             self.same_unit(unit, stated.get("unit"), join(where, "result", "unit"))
-        if "derivesOverride" in item:
-            here, name = join(where, "derivesOverride"), item["derivesOverride"]
-            if self.known(self.overrides, name, here, "override"):
-                self.expect(name not in inputs["overrides"], "circular-override", here, "the calculation already uses this override")
-                self.expect(same(stated["value"], self.overrides[name]["effective"]), "override-mismatch", here,
-                            f"the result is not the effective value {show(self.overrides[name]['effective'])}")
-        if item["method"] in ("arithmetic", "dice"):
+        if item["method"] == "arithmetic":
             for name in sorted(inputs["overrides"]):
-                twice = name in inputs["baselines"] or inputs["facts"] & set(self.overrides[name].get("factIds", []))
-                if twice:
+                if name in inputs["baselines"] or inputs["facts"] & set(self.overrides[name].get("factIds", [])):
                     self.warn("override-twice", where, f"uses override '{name}' together with its baseline or a fact it already includes")
         self.done.add(item["id"])
 
@@ -609,21 +617,21 @@ class Question:
         """Check one input against its source and return its value."""
         value, source, here = operand["value"], operand["source"], join(where, "source")
         inputs, kind = self.inputs[user["id"]], source["type"]
+        applied = user.get("use") != "alternative" and not may_use_alternative
         self.check_value(value, operand.get("unit"), where)
         stored = unit = None
-        if kind == "die":
-            result = self.die(source, here)
-            stored = result and result["value"]
+        if kind == "roll":
+            stored = self.dice(source, here, applied)
         elif kind == "fact":
             if self.known(self.facts, source["factId"], join(here, "factId"), "fact"):
                 fact = self.facts[source["factId"]]
                 stored, unit = fact["value"], fact.get("unit")
                 inputs["facts"].add(source["factId"])
         elif kind == "override":
-            if self.known(self.overrides, source["overrideId"], join(here, "overrideId"), "override"):
-                item = self.overrides[source["overrideId"]]
-                stored, unit = item["effective"], item.get("unit")
-                inputs["overrides"].add(source["overrideId"])
+            name = source["overrideId"]
+            if self.known(self.overrides, name, join(here, "overrideId"), "override") and self.check_ready(name, here):
+                stored, unit = self.overrides[name]["value"], self.overrides[name].get("unit")
+                inputs["overrides"].add(name)
         elif kind == "calculation":
             name = source["calculationId"]
             if self.known(self.calculations, name, join(here, "calculationId"), "calculation") and \
@@ -632,42 +640,59 @@ class Question:
                 stored, unit = earlier["result"]["value"], earlier["result"].get("unit")
                 for group, names in self.inputs[name].items():
                     inputs[group] |= names
-                self.expect(user["use"] == "alternative" or earlier["use"] == "applied" or may_use_alternative, "alternative-used", here,
+                self.expect(not applied or earlier.get("use") != "alternative", "alternative-used", here,
                             f"calculation '{name}' is an alternative, but this one is applied")
         elif kind == "record":
-            self.record_source(operand, source, here, inputs)
-        elif "reference" in source:
-            self.check_citation(source["reference"], join(here, "reference"))
+            self.record_source(operand, source, here, inputs, user)
+        else:
+            if "ruleRef" in source:
+                self.link(source["ruleRef"], join(here, "ruleRef"))
+            if "citationId" in source:
+                self.known(self.citations, source["citationId"], join(here, "citationId"), "citation in this explanation")
         if stored is not None:
             self.expect(same(stored, value), "value-mismatch", join(where, "value"), f"the source has {show(stored)}, not {show(value)}")
             self.same_unit(operand.get("unit"), unit, join(where, "unit"))
         return value
 
-    def record_source(self, operand, source, where, inputs):
-        owner = source.get("participantId")
-        ref = source.get("ref")
-        if owner is not None:
-            if not self.known(self.participants, owner, join(where, "participantId"), "participant"):
-                return
-            ref = self.participants[owner].get("record")
-            if not self.expect(ref, "no-record", join(where, "participantId"), f"participant '{owner}' has no record"):
-                return
-        else:
+    def record_source(self, operand, source, where, inputs, user):
+        ref, root, person = source.get("ref"), "", source.get("participant")
+        if person is None:
             self.link(ref, join(where, "ref"), "input")
-        replaced = [name for (person, record, pointer), name in self.targets.items()
-                    if record == frozen(ref) and pointer == source["pointer"] and owner in (None, person)]
-        if replaced and "baseline" not in source:
-            self.error("override-ignored", where, f"override '{replaced[0]}' replaces this value. Use it, or set baseline to true")
-        self.expect(replaced or "baseline" not in source, "nothing-overridden", join(where, "baseline"), "no override replaces this value")
-        inputs["baselines"].update(replaced)
-        self.values.append({"ref": ref, "pointer": source["pointer"], "assert": source.get("assert"), "where": where,
+        else:
+            if not self.known(self.participants, person, join(where, "participant"), "participant"):
+                return
+            ref, root = self.owner(person)
+            if not self.expect(ref, "no-record", join(where, "participant"), f"participant '{person}' has no record"):
+                return
+            for owner, pointer, name in self.targets:
+                if (owner, pointer) == (person, source["pointer"]):
+                    inputs["baselines"].add(name)
+                    if name in self.given and user.get("use") != "alternative":
+                        self.warn("override-ignored", where, f"override '{name}' replaces this value in the scenario")
+        self.values.append({"ref": ref, "root": root, "pointer": source["pointer"], "assertions": source.get("assertions", []), "where": where,
                             "value": operand["value"], "override": False})
 
-    def die(self, ref, where):
-        if not self.known(self.rolls, ref["rollId"], join(where, "rollId"), "roll"):
+    def die(self, die, where):
+        """Return (roll, result) for one die, or None if there is no such die."""
+        if not self.known(self.rolls, die["rollId"], join(where, "rollId"), "roll"):
             return None
-        results = {r["id"]: r for r in self.rolls[ref["rollId"]]["results"]}
-        return results[ref["resultId"]] if self.known(results, ref["resultId"], join(where, "resultId"), "result") else None
+        good = any(r["id"] == die["resultId"] for r in self.rolls[die["rollId"]]["results"])
+        return (die["rollId"], die["resultId"]) if self.expect(good, "unknown-id", join(where, "resultId"), f"there is no result '{die['resultId']}'") else None
+
+    def dice(self, source, where, applied):
+        roll = source["rollId"]
+        if not self.known(self.rolls, roll, join(where, "rollId"), "roll"):
+            return None
+        results = {r["id"]: r["value"] for r in self.rolls[roll]["results"]}
+        single = "resultId" in source
+        chosen = [source["resultId"]] if single else source.get("resultIds", list(results))
+        for number, name in enumerate(chosen):
+            here = join(where, "resultId") if single else join(where, "resultIds", number) if "resultIds" in source else where
+            if not self.known(results, name, here, "result"):
+                return None
+            self.expect(not applied or (roll, name) not in self.replaced, "replaced-die-used", here, f"die '{name}' of roll '{roll}' was replaced")
+        values = [results[name] for name in chosen]
+        return values[0] if single else {"sum": sum, "min": min, "max": max}[source["aggregate"]](values)
 
     def number(self, value, where):
         if not is_number(value):
@@ -704,81 +729,18 @@ class Question:
             elif operation == "at-most":
                 total = min(total, value)
             if "round" in step:
-                size = Fraction(step["round"]["multipleOf"])
-                total = size * (math.floor if step["round"]["direction"] == "down" else math.ceil)(total / size)
+                total = Fraction((math.floor if step["round"] == "down" else math.ceil)(total))
         return total, unit
 
-    def run_dice(self, item, where):
-        pool = []
-
-        def remove(ref, here):
-            key = (ref["rollId"], ref["resultId"])
-            if self.die(ref, here) is None:
-                return None
-            if key not in pool:
-                raise ArithmeticError(f"die '{key[1]}' of roll '{key[0]}' is not among the dice that count")
-            pool.remove(key)
-            return key
-
-        def add(roll, result):
-            if (roll, result) in pool:
-                raise ArithmeticError(f"die '{result}' of roll '{roll}' counts twice")
-            pool.append((roll, result))
-
-        for number, ref in enumerate(item["pool"]):
-            here = join(where, "pool", number)
-            if not self.known(self.rolls, ref["rollId"], join(here, "rollId"), "roll"):
-                return None, None
-            if "resultId" in ref:
-                if self.die(ref, here) is None:
-                    return None, None
-                add(ref["rollId"], ref["resultId"])
-            else:
-                for result in self.rolls[ref["rollId"]]["results"]:
-                    add(ref["rollId"], result["id"])
-        gone = set()
-        for number, change in enumerate(item.get("replace", [])):
-            here = join(where, "replace", number)
-            old, new = remove(change["result"], join(here, "result")), self.die(change["with"], join(here, "with"))
-            if old is None or new is None:
-                return None, None
-            gone.add(old)
-            key = (change["with"]["rollId"], change["with"]["resultId"])
-            if key in gone:
-                raise ArithmeticError(f"die '{key[1]}' of roll '{key[0]}' was already replaced")
-            add(*key)
-        for number, change in enumerate(item.get("exclude", [])):
-            if remove(change["result"], join(where, "exclude", number, "result")) is None:
-                return None, None
-        if "select" in item:
-            chosen = [remove(ref, join(where, "select", number)) for number, ref in enumerate(item["select"])]
-            if None in chosen:
-                return None, None
-            pool = chosen
-        values = [next(r["value"] for r in self.rolls[roll]["results"] if r["id"] == result) for roll, result in pool]
-        if not values:
-            raise ArithmeticError("no dice are left")
-        if item["aggregate"] == "single":
-            if len(values) != 1:
-                raise ArithmeticError(f"{len(values)} dice are left, not one")
-            return values[0], None
-        numbers = [self.number(value, where) for value in values]
-        return {"sum": sum, "highest": max, "lowest": min}[item["aggregate"]](numbers), None
-
     def run_comparison(self, item, where):
-        left, right = (self.operand(item[side], join(where, side), item) for side in ("left", "right"))
+        left, right = (self.number(self.operand(item[side], join(where, side), item), where) for side in ("left", "right"))
         self.same_unit(item["left"].get("unit"), item["right"].get("unit"), where)
-        if is_number(left) and is_number(right):
-            left, right = Fraction(left), Fraction(right)
-            return {"eq": left == right, "ne": left != right, "lt": left < right, "le": left <= right,
-                    "gt": left > right, "ge": left >= right}[item["operator"]], None
-        if type(left) is not type(right) or item["operator"] not in ("eq", "ne"):
-            raise ArithmeticError(f"{show(left)} and {show(right)} cannot be compared with '{item['operator']}'")
-        return (left == right) == (item["operator"] == "eq"), None
+        return {"eq": left == right, "ne": left != right, "lt": left < right, "le": left <= right,
+                "gt": left > right, "ge": left >= right}[item["operator"]], None
 
     def run_selection(self, item, where):
-        index, unit = item["selectedIndex"], None
-        if index >= len(item["candidates"]):
+        index, criterion, unit, last = item["selectedIndex"], item["criterion"], None, len(item["candidates"]) - 1
+        if index > last:
             raise ArithmeticError(f"there is no candidate {index}")
         values = []
         for number, candidate in enumerate(item["candidates"]):
@@ -787,10 +749,13 @@ class Question:
             unit = unit or candidate.get("unit")
         if len({"number" if is_number(value) else type(value) for value in values}) > 1:
             raise ArithmeticError("the candidates are of different types")
-        if item["criterion"] != "specified":
+        if criterion in ("highest", "lowest"):
             numbers = [self.number(value, where) for value in values]
-            if numbers[index] != (max if item["criterion"] == "highest" else min)(numbers):
-                raise ArithmeticError(f"candidate {index} is not the {item['criterion']}")
+            good = numbers[index] == (max if criterion == "highest" else min)(numbers)
+        else:
+            good = criterion == "specified" or index == (0 if criterion == "first" else last)
+        if not good:
+            raise ArithmeticError(f"candidate {index} is not the {criterion}")
         return values[index], unit
 
     # Outside records
@@ -803,6 +768,21 @@ class Question:
         def fail(code, where, message):
             self.found.add("resolution", code, where, message)
 
+        def confirmed(record, assertions, where):
+            for number, claim in enumerate(assertions):
+                try:
+                    actual = follow(record, claim["pointer"])
+                except LookupError:
+                    actual = None
+                if not is_scalar(actual) or not same(actual, claim["equals"]):
+                    fail("wrong-target", join(where, "assertions", number), f"expected {show(claim['equals'])} at {claim['pointer']}, found {show(actual)}")
+                    return False
+            return True
+
+        def guard(record, pointer, assertions, where):
+            if not assertions and crosses_list(record, pointer):
+                self.warn("unprotected-position", where, "the pointer goes through a list, so assertions should say what is expected there", "resolution")
+
         for ref, where, use in self.links:
             record, code, message = self.bindings.record(ref)
             if code:
@@ -814,18 +794,26 @@ class Question:
                 problem = self.bindings.entry(ref, record, use[1])
                 if problem:
                     fail(problem[0], where, problem[1])
-        for item in self.values:
-            if frozen(item["ref"]) in broken:
+        lost = set()  # participants that could not be found inside their record
+        for ref, _, pointer, assertions, where in self.marks:
+            if frozen(ref) in broken:
                 continue
-            record, where, claim = self.bindings.record(item["ref"])[0], item["where"], item["assert"]
-            if claim:
-                try:
-                    actual = follow(record, claim["pointer"])
-                except LookupError:
-                    actual = None
-                if not is_scalar(actual) or not same(actual, claim["value"]):
-                    fail("wrong-target", join(where, "assert"), f"expected {show(claim['value'])} at {claim['pointer']}, found {show(actual)}")
-                    continue
+            record = self.bindings.record(ref)[0]
+            if not confirmed(record, assertions, where):
+                lost.add((frozen(ref), pointer))
+                continue
+            try:
+                follow(record, pointer)
+                guard(record, pointer, assertions, where)
+            except LookupError:
+                lost.add((frozen(ref), pointer))
+                fail("pointer-missing", join(where, "pointer"), f"nothing at {pointer}")
+        for item in self.values:
+            if frozen(item["ref"]) in broken or (frozen(item["ref"]), item["root"]) in lost:
+                continue
+            record, where = follow(self.bindings.record(item["ref"])[0], item["root"]), item["where"]
+            if not confirmed(record, item["assertions"], where):
+                continue
             try:
                 stored = follow(record, item["pointer"])
             except LookupError:
@@ -834,12 +822,10 @@ class Question:
                 continue
             if not is_scalar(stored):
                 fail("pointer-target", join(where, "pointer"), "leads to a list, an object or null, not to a single value")
-            elif item["value"] is None:
-                fail("baseline-missing", where, f"the record has {show(stored)}, so the override must state it as the baseline")
-            elif not same(stored, item["value"]):
+            elif item["value"] is not None and not same(stored, item["value"]):
                 fail("record-mismatch", where, f"the record has {show(stored)}, not {show(item['value'])}")
-            elif not claim and crosses_list(record, item["pointer"]):
-                self.warn("unprotected-position", where, "the pointer goes through a list, so an assert should say what is expected there", "resolution")
+            else:
+                guard(record, item["pointer"], item["assertions"], where)
 
 
 # Whole files
@@ -879,7 +865,7 @@ def dependencies(doc):
     for ref, _, _ in question.links:
         records.setdefault((ref["collection"], ref["id"]), set())
     for value in question.values:
-        records.setdefault((value["ref"]["collection"], value["ref"]["id"]), set()).add(value["pointer"])
+        records.setdefault((value["ref"]["collection"], value["ref"]["id"]), set()).add(value["root"] + value["pointer"])
     return [{"collection": c, "id": i, "pointers": sorted(p)} for (c, i), p in sorted(records.items())]
 
 
@@ -889,7 +875,7 @@ def check_file(path, options, bindings):
     if state["structure"] == "pass" and state["consistency"] == "not-evaluated":  # a bindings file
         own = Bindings(path, options.root)
         own.check_files()
-        found, state = own.found, {"structure": "pass", "consistency": "not-evaluated", "resolution": "fail" if own.found else "pass"}
+        found, state = own.found, {"structure": "pass", **{gate: "fail" if own.found.failed(gate) else "pass" for gate in GATES[1:]}}
     return found, state
 
 
@@ -968,9 +954,8 @@ def rehash(folder):
     """Bind the files as they are now, as an author would after a deliberate change."""
     path = folder / "bindings.json"
     doc = json.loads(path.read_text(encoding="utf-8"))
-    for collection in doc["collections"].values():
-        how = collection["records"]
-        for entry in how["files"].values() if how["type"] == "files" else [how]:
+    for collection in doc["collections"]:
+        for entry in collection.get("records") or [collection["file"]]:
             entry["sha256"] = hashlib.sha256((folder / entry["path"]).read_bytes()).hexdigest()
     path.write_text(json.dumps(doc), encoding="utf-8")
 
@@ -994,7 +979,7 @@ def self_test():
         report(f"examples/{path.name}", not found and set(state.values()) == {"pass"}, found[0]["message"] if found else "valid")
         # What a learner sees must make sense, and pass, without the answer
         view = {k: v for k, v in load(path).items() if k in LEARNER_FIELDS}
-        view["answer"] = {"ruling": "-", "explanation": [{"id": "-", "title": "-", "text": "-"}]}
+        view["answer"] = {"ruling": "-", "explanations": [{"id": "-", "text": "-"}]}
         found = Findings()
         question = Question(view, found, own)
         question.check_situation()

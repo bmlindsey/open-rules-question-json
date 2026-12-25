@@ -1,0 +1,21 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "1001",
+  "revision": 1,
+  "title": "The archive door",
+  "scenario": "Brin has the right key for the archive door. The lock works, nobody objects, and nothing is in the way. Brin's player reaches for a d20.",
+  "prompt": "How should the DM resolve opening the door?",
+  "answer": {
+    "ruling": "The door opens without a roll.",
+    "explanations": [
+      {
+        "id": "no-doubt",
+        "text": "The DM calls for an ability check when an outcome is uncertain. Brin has the right key, the lock works and nothing interferes, so there is nothing to roll for.",
+        "citations": [{"id": "check", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Ability Check", "page": 360}]
+      }
+    ]
+  }
+}

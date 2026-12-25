@@ -1,222 +1,202 @@
 {
-  "$schema": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/question.schema.json",
-  "format": "open-rules-question-json",
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
   "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
   "id": "1044",
   "revision": 1,
   "title": "Fire in the archive",
-  "context": {"system": "5e", "edition": "2024", "language": "en"},
-  "rights": {"license": {"spdx": "MIT"}, "authors": [{"name": "Open Rules Question JSON contributors"}]},
-  "scenario": "A mage casts Fireball in an archive, using a level 3 spell slot. A clerk and a cultist are both in the area, and neither has cover. Each must make a Dexterity saving throw against DC 15: a creature takes 8d6 Fire damage on a failed save, or half as much on a successful one. The clerk has a +1 bonus to the save and no special defenses. The cultist has a +3 bonus and, in this scenario, Resistance to Fire damage.",
+  "scenario": "A mage casts a level 3 Fireball in an archive. A clerk and a cultist are both in its area, and neither has cover. Each makes a Dexterity saving throw against DC 15. A creature takes 8d6 Fire damage on a failed save, or half as much on a successful one. The clerk has a +1 bonus to the save. The cultist has a +3 bonus and has Resistance to Fire damage.",
   "prompt": "How much damage does each creature take? Explain the order of the steps.",
   "participants": [
-    {"id": "mage", "label": "Mage", "kind": "creature"},
-    {"id": "clerk", "label": "Clerk", "kind": "creature"},
-    {"id": "cultist", "label": "Cultist", "kind": "creature"},
-    {"id": "blast", "label": "Area of the Fireball", "kind": "area"}
+    {"id": "mage", "name": "Mage", "kind": "creature"},
+    {"id": "clerk", "name": "Clerk", "kind": "creature"},
+    {"id": "cultist", "name": "Cultist", "kind": "creature"}
   ],
   "facts": [
-    {"id": "dc", "kind": "5e-2024:difficulty-class", "label": "Spell save DC", "value": 15, "subject": "mage"},
-    {"id": "clerk-in", "kind": "5e-2024:in-area", "label": "The clerk is in the area", "value": true, "subject": "clerk", "object": "blast"},
-    {"id": "cultist-in", "kind": "5e-2024:in-area", "label": "The cultist is in the area", "value": true, "subject": "cultist", "object": "blast"},
-    {"id": "clerk-bonus", "kind": "5e-2024:save-bonus", "label": "The clerk's Dexterity save bonus", "value": 1, "subject": "clerk"},
-    {"id": "cultist-bonus", "kind": "5e-2024:save-bonus", "label": "The cultist's Dexterity save bonus", "value": 3, "subject": "cultist"},
-    {"id": "cultist-resists", "kind": "5e-2024:resistance", "label": "The cultist has Resistance to Fire", "value": "fire", "subject": "cultist"}
+    {"id": "dc", "kind": "spell-save-dc", "subject": "mage", "value": 15},
+    {"id": "clerk-bonus", "kind": "save-bonus", "subject": "clerk", "key": "dexterity", "value": 1},
+    {"id": "cultist-bonus", "kind": "save-bonus", "subject": "cultist", "key": "dexterity", "value": 3},
+    {"id": "resists", "kind": "damage-resistance", "subject": "cultist", "value": "fire"},
+    {"id": "area", "kind": "circumstance", "value": "The clerk and the cultist are both in the area of the Fireball, without cover."}
   ],
   "rolls": [
-    {
-      "id": "clerk-save",
-      "purpose": "Dexterity saving throw",
-      "participantId": "clerk",
-      "die": {"kind": "integer", "sides": 20},
-      "results": [{"id": "1", "value": 14}]
-    },
-    {
-      "id": "cultist-save",
-      "purpose": "Dexterity saving throw",
-      "participantId": "cultist",
-      "die": {"kind": "integer", "sides": 20},
-      "results": [{"id": "1", "value": 6}]
-    },
+    {"id": "clerk-save", "label": "Clerk's Dexterity saving throw", "purpose": "d20-test", "sides": 20, "results": [{"id": "d1", "value": 14}]},
+    {"id": "cultist-save", "label": "Cultist's Dexterity saving throw", "purpose": "d20-test", "sides": 20, "results": [{"id": "d1", "value": 6}]},
     {
       "id": "fire",
-      "purpose": "Fire damage dice",
-      "participantId": "mage",
-      "die": {"kind": "integer", "sides": 6},
+      "label": "Fire damage dice",
+      "purpose": "damage",
+      "sides": 6,
       "results": [
-        {"id": "1", "value": 3},
-        {"id": "2", "value": 5},
-        {"id": "3", "value": 1},
-        {"id": "4", "value": 6},
-        {"id": "5", "value": 2},
-        {"id": "6", "value": 4},
-        {"id": "7", "value": 4},
-        {"id": "8", "value": 2}
-      ],
-      "qualifiers": [{"kind": "5e-2024:damage-type", "value": "fire"}]
+        {"id": "d1", "value": 3},
+        {"id": "d2", "value": 5},
+        {"id": "d3", "value": 1},
+        {"id": "d4", "value": 6},
+        {"id": "d5", "value": 2},
+        {"id": "d6", "value": 4},
+        {"id": "d7", "value": 4},
+        {"id": "d8", "value": 2}
+      ]
     }
   ],
-  "metadata": {
-    "learningObjective": "Apply a saving throw and Resistance to one damage roll, rounding at the right step.",
-    "links": [{"ref": {"collection": "curriculum", "id": "area-damage"}, "role": "practice-topic"}]
-  },
+  "learningObjective": "Apply a saving throw and Resistance to one damage roll, rounding at the right step.",
+  "classifications": [{"ref": {"collection": "topics", "id": "area-damage"}, "role": "practice-topic"}],
   "answer": {
     "ruling": "Each takes 13 Fire damage: the clerk because of the successful save, and the cultist because of Resistance.",
-    "explanation": [
+    "adjudication": {"kind": "rules-determined"},
+    "explanations": [
       {
         "id": "dice",
-        "title": "Roll damage once",
-        "text": "The spell deals its damage to several creatures at once, so one roll applies to all of them.",
-        "basis": {"rollIds": ["fire"], "factIds": ["clerk-in", "cultist-in"]},
-        "references": [{"ref": {"collection": "rules", "id": "srd-5.2:rule/damage-roll"}, "entry": "main", "role": "governing"}],
+        "heading": "Roll damage once",
+        "text": "The spell deals its damage to several creatures at once, so one damage roll applies to all of them.",
+        "factIds": ["area"],
+        "rollIds": ["fire"],
+        "citations": [{"id": "damage", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Damage Rolls", "page": 27}],
         "calculations": [
           {
             "id": "fire-total",
             "label": "Fire damage rolled",
-            "method": "dice",
-            "use": "applied",
-            "pool": [{"rollId": "fire"}],
-            "aggregate": "sum",
-            "result": {"value": 27, "unit": "hit point"}
+            "method": "arithmetic",
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {"label": "8d6", "value": 27, "unit": "hp", "source": {"type": "roll", "rollId": "fire", "aggregate": "sum"}}
+              }
+            ],
+            "result": {"value": 27, "unit": "hp"}
           }
         ]
       },
       {
         "id": "clerk",
-        "title": "The clerk succeeds",
-        "text": "14 + 1 = 15, which equals the DC, so the save succeeds and the clerk takes half. Half of 27 is 13.5, and it rounds down.",
-        "basis": {"factIds": ["dc", "clerk-bonus"], "blockIds": ["dice"]},
-        "references": [{"ref": {"collection": "rules", "id": "srd-5.2:rule/saving-throw"}, "entry": "main", "role": "governing"}],
+        "heading": "The clerk succeeds",
+        "text": "14 + 1 = 15, which equals the DC, so the save succeeds and the clerk takes half. Half of 27 is 13.5, which rounds down.",
+        "factIds": ["dc", "clerk-bonus"],
+        "citations": [
+          {"id": "save", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Saving Throws", "page": 11},
+          {"id": "round", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Round Down", "page": 373}
+        ],
         "calculations": [
           {
             "id": "clerk-total",
-            "label": "Clerk's save total",
+            "label": "The clerk's save total",
             "method": "arithmetic",
-            "use": "applied",
             "steps": [
-              {"operation": "start", "operand": {"label": "Die", "value": 14, "source": {"type": "die", "rollId": "clerk-save", "resultId": "1"}}},
+              {"operation": "start", "operand": {"label": "Die", "value": 14, "source": {"type": "roll", "rollId": "clerk-save", "resultId": "d1"}}},
               {"operation": "add", "operand": {"label": "Dexterity save bonus", "value": 1, "source": {"type": "fact", "factId": "clerk-bonus"}}}
             ],
             "result": {"value": 15}
           },
           {
             "id": "clerk-saves",
-            "label": "Clerk succeeds",
+            "label": "Total reaches the DC",
             "method": "comparison",
-            "use": "applied",
-            "left": {"label": "Total", "value": 15, "source": {"type": "calculation", "calculationId": "clerk-total"}},
+            "left": {"label": "Save total", "value": 15, "source": {"type": "calculation", "calculationId": "clerk-total"}},
             "operator": "ge",
-            "right": {"label": "Save DC", "value": 15, "source": {"type": "fact", "factId": "dc"}},
+            "right": {"label": "Spell save DC", "value": 15, "source": {"type": "fact", "factId": "dc"}},
             "result": {"value": true}
           },
           {
             "id": "clerk-damage",
             "label": "Damage to the clerk",
             "method": "arithmetic",
-            "use": "applied",
-            "qualifiers": [{"kind": "5e-2024:damage-type", "value": "fire"}],
             "steps": [
               {
                 "operation": "start",
-                "operand": {"label": "Fire damage", "value": 27, "unit": "hit point", "source": {"type": "calculation", "calculationId": "fire-total"}}
+                "operand": {"label": "Fire damage", "value": 27, "unit": "hp", "source": {"type": "calculation", "calculationId": "fire-total"}}
               },
               {
                 "operation": "divide",
                 "operand": {"label": "Halve", "value": 2, "source": {"type": "constant", "reason": "Half the damage."}},
-                "round": {"direction": "down", "multipleOf": 1}
+                "round": "down"
               }
             ],
-            "result": {"value": 13, "unit": "hit point"}
+            "result": {"value": 13, "unit": "hp"}
           }
         ]
       },
       {
         "id": "cultist",
-        "title": "The cultist fails but resists",
+        "heading": "The cultist fails but resists",
         "text": "6 + 3 = 9 fails, so the cultist would take all 27. Resistance then halves the Fire damage, rounded down.",
-        "basis": {"factIds": ["dc", "cultist-bonus", "cultist-resists"], "blockIds": ["dice"]},
-        "references": [
-          {"ref": {"collection": "rules", "id": "srd-5.2:rule/saving-throw"}, "entry": "main", "role": "governing"},
-          {"ref": {"collection": "rules", "id": "srd-5.2:rule/resistance"}, "entry": "main", "role": "exception"}
+        "factIds": ["dc", "cultist-bonus", "resists"],
+        "citations": [
+          {"id": "save", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Saving Throws", "page": 11},
+          {"id": "resistance", "role": "exception", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Resistance"}
         ],
         "calculations": [
           {
             "id": "cultist-total",
-            "label": "Cultist's save total",
+            "label": "The cultist's save total",
             "method": "arithmetic",
-            "use": "applied",
             "steps": [
-              {"operation": "start", "operand": {"label": "Die", "value": 6, "source": {"type": "die", "rollId": "cultist-save", "resultId": "1"}}},
+              {"operation": "start", "operand": {"label": "Die", "value": 6, "source": {"type": "roll", "rollId": "cultist-save", "resultId": "d1"}}},
               {"operation": "add", "operand": {"label": "Dexterity save bonus", "value": 3, "source": {"type": "fact", "factId": "cultist-bonus"}}}
             ],
             "result": {"value": 9}
           },
           {
             "id": "cultist-saves",
-            "label": "Cultist succeeds",
+            "label": "Total reaches the DC",
             "method": "comparison",
-            "use": "applied",
-            "left": {"label": "Total", "value": 9, "source": {"type": "calculation", "calculationId": "cultist-total"}},
+            "left": {"label": "Save total", "value": 9, "source": {"type": "calculation", "calculationId": "cultist-total"}},
             "operator": "ge",
-            "right": {"label": "Save DC", "value": 15, "source": {"type": "fact", "factId": "dc"}},
+            "right": {"label": "Spell save DC", "value": 15, "source": {"type": "fact", "factId": "dc"}},
             "result": {"value": false}
           },
           {
             "id": "cultist-damage",
             "label": "Damage to the cultist",
             "method": "arithmetic",
-            "use": "applied",
-            "qualifiers": [{"kind": "5e-2024:damage-type", "value": "fire"}],
             "steps": [
               {
                 "operation": "start",
-                "operand": {"label": "Fire damage", "value": 27, "unit": "hit point", "source": {"type": "calculation", "calculationId": "fire-total"}}
+                "operand": {"label": "Fire damage", "value": 27, "unit": "hp", "source": {"type": "calculation", "calculationId": "fire-total"}}
               },
               {
                 "operation": "divide",
                 "operand": {"label": "Halve", "value": 2, "source": {"type": "constant", "reason": "Half the damage."}},
-                "round": {"direction": "down", "multipleOf": 1}
+                "round": "down"
               }
             ],
-            "result": {"value": 13, "unit": "hit point"}
+            "result": {"value": 13, "unit": "hp"}
           },
           {
-            "id": "cultist-if-saved-1",
-            "label": "Half damage, had the cultist succeeded",
+            "id": "saved-half",
+            "label": "Half damage, had the save succeeded",
             "method": "arithmetic",
             "use": "alternative",
-            "qualifiers": [{"kind": "5e-2024:damage-type", "value": "fire"}],
             "steps": [
               {
                 "operation": "start",
-                "operand": {"label": "Fire damage", "value": 27, "unit": "hit point", "source": {"type": "calculation", "calculationId": "fire-total"}}
+                "operand": {"label": "Fire damage", "value": 27, "unit": "hp", "source": {"type": "calculation", "calculationId": "fire-total"}}
               },
               {
                 "operation": "divide",
                 "operand": {"label": "Halve", "value": 2, "source": {"type": "constant", "reason": "Half the damage."}},
-                "round": {"direction": "down", "multipleOf": 1}
+                "round": "down"
               }
             ],
-            "result": {"value": 13, "unit": "hit point"}
+            "result": {"value": 13, "unit": "hp"}
           },
           {
-            "id": "cultist-if-saved-2",
+            "id": "saved-resisted",
             "label": "The same after Resistance",
             "method": "arithmetic",
             "use": "alternative",
-            "qualifiers": [{"kind": "5e-2024:damage-type", "value": "fire"}],
             "steps": [
               {
                 "operation": "start",
-                "operand": {"label": "Fire damage", "value": 13, "unit": "hit point", "source": {"type": "calculation", "calculationId": "cultist-if-saved-1"}}
+                "operand": {"label": "Fire damage", "value": 13, "unit": "hp", "source": {"type": "calculation", "calculationId": "saved-half"}}
               },
               {
                 "operation": "divide",
                 "operand": {"label": "Halve", "value": 2, "source": {"type": "constant", "reason": "Half the damage."}},
-                "round": {"direction": "down", "multipleOf": 1}
+                "round": "down"
               }
             ],
-            "result": {"value": 6, "unit": "hit point"}
+            "result": {"value": 6, "unit": "hp"}
           }
         ]
       }
@@ -224,61 +204,59 @@
     "outcomes": [
       {
         "id": "clerk-saved",
-        "kind": "5e-2024:saving-throw",
-        "label": "The clerk's save succeeds",
+        "kind": "save-result",
+        "text": "The clerk's save succeeds.",
         "subject": "clerk",
-        "status": "succeeded",
-        "blockIds": ["clerk"],
+        "value": "success",
         "calculationIds": ["clerk-saves"]
       },
       {
-        "id": "cultist-saved",
-        "kind": "5e-2024:saving-throw",
-        "label": "The cultist's save fails",
+        "id": "cultist-failed",
+        "kind": "save-result",
+        "text": "The cultist's save fails.",
         "subject": "cultist",
-        "status": "failed",
-        "blockIds": ["cultist"],
+        "value": "failure",
         "calculationIds": ["cultist-saves"]
       },
       {
         "id": "clerk-hurt",
-        "kind": "5e-2024:hit-points",
-        "label": "The clerk takes 13 Fire damage",
+        "kind": "damage",
+        "text": "The clerk takes 13 Fire damage.",
         "subject": "clerk",
-        "effect": {"type": "change", "amount": -13, "unit": "hit point", "calculationId": "clerk-damage"},
-        "blockIds": ["clerk"]
+        "value": 13,
+        "unit": "hp",
+        "damageType": "fire",
+        "calculationIds": ["clerk-damage"]
       },
       {
         "id": "cultist-hurt",
-        "kind": "5e-2024:hit-points",
-        "label": "The cultist takes 13 Fire damage",
+        "kind": "damage",
+        "text": "The cultist takes 13 Fire damage.",
         "subject": "cultist",
-        "effect": {"type": "change", "amount": -13, "unit": "hit point", "calculationId": "cultist-damage"},
-        "blockIds": ["cultist"]
+        "value": 13,
+        "unit": "hp",
+        "damageType": "fire",
+        "calculationIds": ["cultist-damage"]
       },
       {
         "id": "cultist-if-saved",
-        "kind": "5e-2024:hit-points",
-        "label": "With a successful save, the cultist would take 6",
+        "kind": "damage",
+        "text": "The cultist would take 6 Fire damage.",
         "subject": "cultist",
-        "effect": {"type": "change", "amount": -6, "unit": "hit point", "calculationId": "cultist-if-saved-2"},
-        "condition": {"text": "The cultist's save succeeds.", "state": "not-met", "calculationId": "cultist-saves"},
-        "blockIds": ["cultist"]
-      },
-      {
-        "id": "slot",
-        "kind": "5e-2024:spell-slot",
-        "label": "The mage expends a level 3 spell slot",
-        "subject": "mage",
-        "effect": {"type": "change", "amount": -1, "unit": "spell slot"},
-        "qualifiers": [{"kind": "5e-2024:slot-level", "value": 3}]
+        "value": 6,
+        "unit": "hp",
+        "damageType": "fire",
+        "when": "The cultist's save succeeds.",
+        "branch": "alternative",
+        "calculationIds": ["saved-resisted"]
       }
     ],
-    "adjudication": {"basis": "rules"},
     "keyPoints": [
-      {"id": "one-roll", "text": "One damage roll applies to both creatures.", "blockIds": ["dice"]},
-      {"id": "half", "text": "A successful save halves the damage, rounded down.", "blockIds": ["clerk"]},
-      {"id": "resist", "text": "Resistance halves the damage even after a failed save.", "blockIds": ["cultist"]}
+      {"id": "one-roll", "text": "One damage roll applies to both creatures.", "explanationIds": ["dice"]},
+      {"id": "half", "text": "A successful save halves the damage, rounded down.", "explanationIds": ["clerk"]},
+      {"id": "resist", "text": "Resistance halves the damage even after a failed save.", "explanationIds": ["cultist"]}
     ]
-  }
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
 }

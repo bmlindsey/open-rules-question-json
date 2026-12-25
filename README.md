@@ -1,10 +1,10 @@
-# Open Rules Question JSON Specification
+# Open Rules Question JSON for 5e (2024)
 
-An open JSON format for worked rules questions: a situation at the table, an open question, and an answer that explains every step. It is made for testing and learning the rules of tabletop games. It belongs to no game and no application. Version 0.1.0, working draft.
+An open JSON format for worked rules questions: a situation at the table, an open question, and an answer that explains every step and cites the page where each rule is printed. It is made for testing and learning the fifth edition (2024) rules, and it belongs to no application. It does not reproduce the rules. Version 0.1.0, working draft.
 
 - [`SPECIFICATION.md`](SPECIFICATION.md): what every section means
 - [`schemas/0.1.0/`](schemas/0.1.0): the JSON Schemas for questions and for bindings, which say where outside records are
-- [`examples/`](examples): five questions for fifth edition (2024) and two for invented games
+- [`examples/`](examples): seven questions
 - [`tests/cases.json`](tests/cases.json): small changes to the examples, each with the finding it must give
 - [`CHANGELOG.md`](CHANGELOG.md) and [`NOTICE.md`](NOTICE.md)
 
@@ -12,27 +12,29 @@ To check a question:
 
 ```
 pip install "jsonschema[format]"
-python scripts/validate.py examples/harbor-gate.json
+python scripts/validate.py examples/archive-door.json
 python scripts/validate.py --bindings examples/bindings.json examples/steel-at-the-gate.json
 python scripts/validate.py --self-test
 ```
 
-The last command checks the examples and the test cases. GitHub runs it on every pull request and on every change to `main`. The validator checks structure, arithmetic and links. It does not know the rules of any game, so it cannot say whether a ruling is right.
+The last command checks the examples and the test cases. GitHub runs it on every pull request and on every change to `main`. The validator checks structure, arithmetic and links. It does not know the rules, so it cannot say whether a ruling is right.
 
 ## Examples
 
 | Question | Shows |
 | --- | --- |
-| [`harbor-gate`](examples/harbor-gate.json) | An invented board game. No dice, numbers or outside records |
+| [`archive-door`](examples/archive-door.json) | The smallest question: text and one citation |
 | [`stuck-gate`](examples/stuck-gate.json) | An ability check that exactly meets its DC, with numbers from a character record |
 | [`steel-at-the-gate`](examples/steel-at-the-gate.json) | Advantage, a reroll, an Armor Class that differs from the record, and damage |
-| [`fire-in-the-archive`](examples/fire-in-the-archive.json) | One damage roll for two creatures, a saving throw, Resistance and rounding |
+| [`fire-in-the-archive`](examples/fire-in-the-archive.json) | One damage roll for two creatures, saving throws, Resistance and rounding |
 | [`past-the-ogre`](examples/past-the-ogre.json) | Opportunity Attacks: a ruling about reach and Reactions, without arithmetic |
-| [`leaning-bookcase`](examples/leaning-bookcase.json) | A question the GM decides |
-| [`heron-and-the-tide`](examples/heron-and-the-tide.json) | An invented game with symbol dice, another kind of record, and two ways to work out a number |
+| [`leaning-bookcase`](examples/leaning-bookcase.json) | A question the DM decides |
+| [`borrowed-shield`](examples/borrowed-shield.json) | A new Armor Class that the learner works out, and a creature inside another record |
+
+The page numbers in the examples have not been checked against the book yet.
 
 ## Related projects
 
-[Open Character JSON](https://github.com/bmlindsey/open-character-json-5e-2024) describes fifth-edition (2024) characters. A question can take numbers from its records, but this format does not depend on it.
+[Open Character JSON](https://github.com/bmlindsey/open-character-json-5e-2024) describes fifth-edition (2024) characters. A question can take numbers from its records but does not need them. One of its example characters is copied unchanged to [`examples/data/`](examples/data).
 
 Licensed under the [MIT License](LICENSE). This is an independent, unofficial project. It is compatible with fifth edition.

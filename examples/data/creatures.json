@@ -1,0 +1,12 @@
+{
+  "note": "Invented for the examples.",
+  "creatures": [
+    {
+      "id": "gate-guard",
+      "name": "Gate guard",
+      "armorClass": 16,
+      "hitPoints": 22,
+      "companions": [{"key": "hound", "name": "Hound", "armorClass": 12, "hitPoints": 5}]
+    }
+  ]
+}

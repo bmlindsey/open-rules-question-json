@@ -1,0 +1,1606 @@
+{
+  "$schema": "../schemas/0.1.0/character.schema.json",
+  "format": "open-character-json",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "6c1de0a4-52a5-4c0e-9a55-0d4c1c1a7e01",
+  "sources": {
+    "srd-5.2": {
+      "name": "System Reference Document 5.2.1",
+      "version": "5.2.1",
+      "url": "https://www.dndbeyond.com/srd",
+      "license": "CC-BY-4.0",
+      "ruleset": "5e-2024"
+    }
+  },
+  "identity": {
+    "name": "Oda Stonehand"
+  },
+  "species": {
+    "ref": {
+      "id": "srd-5.2:species/goliath",
+      "name": "Goliath"
+    },
+    "creatureType": {
+      "id": "srd-5.2:creature-type/humanoid",
+      "name": "Humanoid"
+    },
+    "size": "medium"
+  },
+  "background": {
+    "ref": {
+      "id": "srd-5.2:background/soldier",
+      "name": "Soldier"
+    }
+  },
+  "progression": {
+    "classes": [
+      {
+        "class": {
+          "id": "srd-5.2:class/fighter",
+          "name": "Fighter"
+        },
+        "level": 1
+      }
+    ],
+    "history": [
+      {
+        "class": {
+          "id": "srd-5.2:class/fighter",
+          "name": "Fighter"
+        },
+        "hitPoints": {
+          "method": "maximum",
+          "value": 10
+        }
+      }
+    ]
+  },
+  "abilities": {
+    "generation": "standard-array",
+    "base": {
+      "strength": 15,
+      "dexterity": 13,
+      "constitution": 14,
+      "intelligence": 8,
+      "wisdom": 12,
+      "charisma": 10
+    },
+    "changes": [
+      {
+        "ability": "strength",
+        "operation": "add",
+        "value": 2,
+        "maximum": 20,
+        "origin": {
+          "kind": "background",
+          "id": "srd-5.2:background/soldier"
+        }
+      },
+      {
+        "ability": "constitution",
+        "operation": "add",
+        "value": 1,
+        "maximum": 20,
+        "origin": {
+          "kind": "background",
+          "id": "srd-5.2:background/soldier"
+        }
+      }
+    ]
+  },
+  "proficiencies": {
+    "savingThrows": [
+      {
+        "ability": "strength",
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      },
+      {
+        "ability": "constitution",
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      }
+    ],
+    "skills": [
+      {
+        "ref": {
+          "id": "srd-5.2:skill/athletics",
+          "name": "Athletics"
+        },
+        "rank": "proficient",
+        "origin": {
+          "kind": "background",
+          "id": "srd-5.2:background/soldier"
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:skill/intimidation",
+          "name": "Intimidation"
+        },
+        "rank": "proficient",
+        "origin": {
+          "kind": "background",
+          "id": "srd-5.2:background/soldier"
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:skill/perception",
+          "name": "Perception"
+        },
+        "rank": "proficient",
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:skill/survival",
+          "name": "Survival"
+        },
+        "rank": "proficient",
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "ref": {
+          "id": "srd-5.2:tool/dice",
+          "name": "Dice"
+        },
+        "rank": "proficient",
+        "origin": {
+          "kind": "background",
+          "id": "srd-5.2:background/soldier"
+        }
+      }
+    ],
+    "weapons": [
+      {
+        "ref": {
+          "id": "srd-5.2:weapon-group/simple",
+          "name": "Simple"
+        },
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:weapon-group/martial",
+          "name": "Martial"
+        },
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      }
+    ],
+    "armor": [
+      {
+        "ref": {
+          "id": "srd-5.2:armor-group/light",
+          "name": "Light"
+        },
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:armor-group/medium",
+          "name": "Medium"
+        },
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:armor-group/heavy",
+          "name": "Heavy"
+        },
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:armor-group/shield",
+          "name": "Shield"
+        },
+        "origin": {
+          "kind": "class",
+          "id": "srd-5.2:class/fighter",
+          "characterLevel": 1
+        }
+      }
+    ],
+    "languages": [
+      {
+        "ref": {
+          "id": "srd-5.2:language/common",
+          "name": "Common"
+        },
+        "origin": {
+          "kind": "creation"
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:language/giant",
+          "name": "Giant"
+        },
+        "origin": {
+          "kind": "creation"
+        }
+      },
+      {
+        "ref": {
+          "id": "srd-5.2:language/dwarvish",
+          "name": "Dwarvish"
+        },
+        "origin": {
+          "kind": "creation"
+        }
+      }
+    ]
+  },
+  "feats": [
+    {
+      "key": "savage",
+      "ref": {
+        "id": "srd-5.2:feat/savage-attacker",
+        "name": "Savage Attacker"
+      },
+      "origin": {
+        "kind": "background",
+        "id": "srd-5.2:background/soldier"
+      }
+    },
+    {
+      "key": "style",
+      "ref": {
+        "id": "srd-5.2:feat/defense",
+        "name": "Defense"
+      },
+      "origin": {
+        "kind": "feature",
+        "id": "srd-5.2:feature/fighter/fighting-style",
+        "characterLevel": 1
+      }
+    }
+  ],
+  "features": [
+    {
+      "ref": {
+        "id": "srd-5.2:feature/fighter/fighting-style",
+        "name": "Fighting Style"
+      },
+      "origin": {
+        "kind": "class",
+        "id": "srd-5.2:class/fighter",
+        "characterLevel": 1
+      }
+    },
+    {
+      "ref": {
+        "id": "srd-5.2:feature/fighter/second-wind",
+        "name": "Second Wind"
+      },
+      "origin": {
+        "kind": "class",
+        "id": "srd-5.2:class/fighter",
+        "characterLevel": 1
+      },
+      "costs": [
+        {
+          "pay": "resource",
+          "resource": "second-wind"
+        }
+      ]
+    },
+    {
+      "ref": {
+        "id": "srd-5.2:feature/fighter/weapon-mastery",
+        "name": "Weapon Mastery"
+      },
+      "origin": {
+        "kind": "class",
+        "id": "srd-5.2:class/fighter",
+        "characterLevel": 1
+      }
+    },
+    {
+      "ref": {
+        "id": "srd-5.2:trait/goliath/giant-ancestry",
+        "name": "Giant Ancestry"
+      },
+      "origin": {
+        "kind": "species",
+        "id": "srd-5.2:species/goliath"
+      },
+      "costs": [
+        {
+          "pay": "resource",
+          "resource": "giant-ancestry"
+        }
+      ]
+    },
+    {
+      "ref": {
+        "id": "srd-5.2:trait/goliath/powerful-build",
+        "name": "Powerful Build"
+      },
+      "origin": {
+        "kind": "species",
+        "id": "srd-5.2:species/goliath"
+      }
+    }
+  ],
+  "options": [
+    {
+      "feature": {
+        "id": "srd-5.2:trait/goliath/giant-ancestry",
+        "name": "Giant Ancestry"
+      },
+      "selected": [
+        {
+          "id": "srd-5.2:option/giant-ancestry/stones-endurance",
+          "name": "Stone's Endurance"
+        }
+      ],
+      "origin": {
+        "kind": "species",
+        "id": "srd-5.2:species/goliath"
+      }
+    }
+  ],
+  "weaponMasteries": [
+    {
+      "weapon": {
+        "id": "srd-5.2:weapon/greatsword",
+        "name": "Greatsword"
+      },
+      "origin": {
+        "kind": "feature",
+        "id": "srd-5.2:feature/fighter/weapon-mastery",
+        "characterLevel": 1
+      }
+    },
+    {
+      "weapon": {
+        "id": "srd-5.2:weapon/flail",
+        "name": "Flail"
+      },
+      "origin": {
+        "kind": "feature",
+        "id": "srd-5.2:feature/fighter/weapon-mastery",
+        "characterLevel": 1
+      }
+    },
+    {
+      "weapon": {
+        "id": "srd-5.2:weapon/javelin",
+        "name": "Javelin"
+      },
+      "origin": {
+        "kind": "feature",
+        "id": "srd-5.2:feature/fighter/weapon-mastery",
+        "characterLevel": 1
+      }
+    }
+  ],
+  "resources": [
+    {
+      "key": "second-wind",
+      "ref": {
+        "id": "srd-5.2:feature/fighter/second-wind",
+        "name": "Second Wind"
+      },
+      "origin": {
+        "kind": "class",
+        "id": "srd-5.2:class/fighter",
+        "characterLevel": 1
+      },
+      "maximum": {
+        "value": 2
+      },
+      "unit": "use",
+      "recovery": [
+        {
+          "on": "short-rest",
+          "amount": 1
+        },
+        {
+          "on": "long-rest",
+          "amount": "all"
+        }
+      ]
+    },
+    {
+      "key": "giant-ancestry",
+      "ref": {
+        "id": "srd-5.2:trait/goliath/giant-ancestry",
+        "name": "Giant Ancestry"
+      },
+      "origin": {
+        "kind": "species",
+        "id": "srd-5.2:species/goliath"
+      },
+      "maximum": {
+        "value": 2,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Proficiency Bonus",
+              "operation": "start",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ]
+        }
+      },
+      "unit": "use",
+      "recovery": [
+        {
+          "on": "long-rest",
+          "amount": "all"
+        }
+      ]
+    }
+  ],
+  "equipment": {
+    "items": [
+      {
+        "key": "mail",
+        "ref": {
+          "id": "srd-5.2:armor/chain-mail",
+          "name": "Chain Mail"
+        },
+        "quantity": 1,
+        "carry": "worn",
+        "attuned": false
+      },
+      {
+        "key": "greatsword",
+        "ref": {
+          "id": "srd-5.2:weapon/greatsword",
+          "name": "Greatsword"
+        },
+        "quantity": 1,
+        "carry": "held",
+        "attuned": false
+      },
+      {
+        "key": "flail",
+        "ref": {
+          "id": "srd-5.2:weapon/flail",
+          "name": "Flail"
+        },
+        "quantity": 1,
+        "carry": "carried",
+        "attuned": false
+      },
+      {
+        "key": "javelins",
+        "ref": {
+          "id": "srd-5.2:weapon/javelin",
+          "name": "Javelin"
+        },
+        "quantity": 8,
+        "carry": "carried",
+        "attuned": false
+      },
+      {
+        "key": "pack",
+        "ref": {
+          "id": "srd-5.2:gear/dungeoneers-pack",
+          "name": "Dungeoneer's Pack"
+        },
+        "quantity": 1,
+        "carry": "carried",
+        "attuned": false
+      }
+    ],
+    "currency": {
+      "gp": 54
+    }
+  },
+  "statistics": {
+    "characterLevel": 1,
+    "proficiencyBonus": {
+      "value": 2
+    },
+    "abilities": {
+      "strength": {
+        "score": {
+          "value": 17,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Base score",
+                "operation": "start",
+                "value": 15,
+                "input": "/abilities/base/strength"
+              },
+              {
+                "label": "Background increase",
+                "operation": "add",
+                "value": 2,
+                "input": "/abilities/changes/0/value"
+              }
+            ]
+          }
+        },
+        "modifier": {
+          "value": 3,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Strength score",
+                "operation": "start",
+                "value": 17,
+                "input": "/statistics/abilities/strength/score/value"
+              },
+              {
+                "label": "Fixed amount",
+                "operation": "subtract",
+                "value": 10
+              },
+              {
+                "label": "Halve",
+                "operation": "divide",
+                "value": 2,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      },
+      "dexterity": {
+        "score": {
+          "value": 13,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Base score",
+                "operation": "start",
+                "value": 13,
+                "input": "/abilities/base/dexterity"
+              }
+            ]
+          }
+        },
+        "modifier": {
+          "value": 1,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Dexterity score",
+                "operation": "start",
+                "value": 13,
+                "input": "/statistics/abilities/dexterity/score/value"
+              },
+              {
+                "label": "Fixed amount",
+                "operation": "subtract",
+                "value": 10
+              },
+              {
+                "label": "Halve",
+                "operation": "divide",
+                "value": 2,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      },
+      "constitution": {
+        "score": {
+          "value": 15,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Base score",
+                "operation": "start",
+                "value": 14,
+                "input": "/abilities/base/constitution"
+              },
+              {
+                "label": "Background increase",
+                "operation": "add",
+                "value": 1,
+                "input": "/abilities/changes/1/value"
+              }
+            ]
+          }
+        },
+        "modifier": {
+          "value": 2,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Constitution score",
+                "operation": "start",
+                "value": 15,
+                "input": "/statistics/abilities/constitution/score/value"
+              },
+              {
+                "label": "Fixed amount",
+                "operation": "subtract",
+                "value": 10
+              },
+              {
+                "label": "Halve",
+                "operation": "divide",
+                "value": 2,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      },
+      "intelligence": {
+        "score": {
+          "value": 8,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Base score",
+                "operation": "start",
+                "value": 8,
+                "input": "/abilities/base/intelligence"
+              }
+            ]
+          }
+        },
+        "modifier": {
+          "value": -1,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Intelligence score",
+                "operation": "start",
+                "value": 8,
+                "input": "/statistics/abilities/intelligence/score/value"
+              },
+              {
+                "label": "Fixed amount",
+                "operation": "subtract",
+                "value": 10
+              },
+              {
+                "label": "Halve",
+                "operation": "divide",
+                "value": 2,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      },
+      "wisdom": {
+        "score": {
+          "value": 12,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Base score",
+                "operation": "start",
+                "value": 12,
+                "input": "/abilities/base/wisdom"
+              }
+            ]
+          }
+        },
+        "modifier": {
+          "value": 1,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Wisdom score",
+                "operation": "start",
+                "value": 12,
+                "input": "/statistics/abilities/wisdom/score/value"
+              },
+              {
+                "label": "Fixed amount",
+                "operation": "subtract",
+                "value": 10
+              },
+              {
+                "label": "Halve",
+                "operation": "divide",
+                "value": 2,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      },
+      "charisma": {
+        "score": {
+          "value": 10,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Base score",
+                "operation": "start",
+                "value": 10,
+                "input": "/abilities/base/charisma"
+              }
+            ]
+          }
+        },
+        "modifier": {
+          "value": 0,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Charisma score",
+                "operation": "start",
+                "value": 10,
+                "input": "/statistics/abilities/charisma/score/value"
+              },
+              {
+                "label": "Fixed amount",
+                "operation": "subtract",
+                "value": 10
+              },
+              {
+                "label": "Halve",
+                "operation": "divide",
+                "value": 2,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "savingThrows": {
+      "strength": {
+        "value": 5,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Strength modifier",
+              "operation": "start",
+              "value": 3,
+              "input": "/statistics/abilities/strength/modifier/value"
+            },
+            {
+              "label": "Proficiency Bonus",
+              "operation": "add",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ],
+          "explanation": "Proficient in Strength saving throws."
+        }
+      },
+      "dexterity": {
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Dexterity modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/dexterity/modifier/value"
+            }
+          ],
+          "explanation": "Not proficient in Dexterity saving throws."
+        }
+      },
+      "constitution": {
+        "value": 4,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Constitution modifier",
+              "operation": "start",
+              "value": 2,
+              "input": "/statistics/abilities/constitution/modifier/value"
+            },
+            {
+              "label": "Proficiency Bonus",
+              "operation": "add",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ],
+          "explanation": "Proficient in Constitution saving throws."
+        }
+      },
+      "intelligence": {
+        "value": -1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Intelligence modifier",
+              "operation": "start",
+              "value": -1,
+              "input": "/statistics/abilities/intelligence/modifier/value"
+            }
+          ],
+          "explanation": "Not proficient in Intelligence saving throws."
+        }
+      },
+      "wisdom": {
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Wisdom modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/wisdom/modifier/value"
+            }
+          ],
+          "explanation": "Not proficient in Wisdom saving throws."
+        }
+      },
+      "charisma": {
+        "value": 0,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Charisma modifier",
+              "operation": "start",
+              "value": 0,
+              "input": "/statistics/abilities/charisma/modifier/value"
+            }
+          ],
+          "explanation": "Not proficient in Charisma saving throws."
+        }
+      }
+    },
+    "skills": {
+      "srd-5.2:skill/acrobatics": {
+        "ability": "dexterity",
+        "training": "none",
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Dexterity modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/dexterity/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/animal-handling": {
+        "ability": "wisdom",
+        "training": "none",
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Wisdom modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/wisdom/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/arcana": {
+        "ability": "intelligence",
+        "training": "none",
+        "value": -1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Intelligence modifier",
+              "operation": "start",
+              "value": -1,
+              "input": "/statistics/abilities/intelligence/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/athletics": {
+        "ability": "strength",
+        "training": "proficient",
+        "value": 5,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Strength modifier",
+              "operation": "start",
+              "value": 3,
+              "input": "/statistics/abilities/strength/modifier/value"
+            },
+            {
+              "label": "Proficiency Bonus",
+              "operation": "add",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/deception": {
+        "ability": "charisma",
+        "training": "none",
+        "value": 0,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Charisma modifier",
+              "operation": "start",
+              "value": 0,
+              "input": "/statistics/abilities/charisma/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/history": {
+        "ability": "intelligence",
+        "training": "none",
+        "value": -1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Intelligence modifier",
+              "operation": "start",
+              "value": -1,
+              "input": "/statistics/abilities/intelligence/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/insight": {
+        "ability": "wisdom",
+        "training": "none",
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Wisdom modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/wisdom/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/intimidation": {
+        "ability": "charisma",
+        "training": "proficient",
+        "value": 2,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Charisma modifier",
+              "operation": "start",
+              "value": 0,
+              "input": "/statistics/abilities/charisma/modifier/value"
+            },
+            {
+              "label": "Proficiency Bonus",
+              "operation": "add",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/investigation": {
+        "ability": "intelligence",
+        "training": "none",
+        "value": -1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Intelligence modifier",
+              "operation": "start",
+              "value": -1,
+              "input": "/statistics/abilities/intelligence/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/medicine": {
+        "ability": "wisdom",
+        "training": "none",
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Wisdom modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/wisdom/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/nature": {
+        "ability": "intelligence",
+        "training": "none",
+        "value": -1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Intelligence modifier",
+              "operation": "start",
+              "value": -1,
+              "input": "/statistics/abilities/intelligence/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/perception": {
+        "ability": "wisdom",
+        "training": "proficient",
+        "value": 3,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Wisdom modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/wisdom/modifier/value"
+            },
+            {
+              "label": "Proficiency Bonus",
+              "operation": "add",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/performance": {
+        "ability": "charisma",
+        "training": "none",
+        "value": 0,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Charisma modifier",
+              "operation": "start",
+              "value": 0,
+              "input": "/statistics/abilities/charisma/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/persuasion": {
+        "ability": "charisma",
+        "training": "none",
+        "value": 0,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Charisma modifier",
+              "operation": "start",
+              "value": 0,
+              "input": "/statistics/abilities/charisma/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/religion": {
+        "ability": "intelligence",
+        "training": "none",
+        "value": -1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Intelligence modifier",
+              "operation": "start",
+              "value": -1,
+              "input": "/statistics/abilities/intelligence/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/sleight-of-hand": {
+        "ability": "dexterity",
+        "training": "none",
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Dexterity modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/dexterity/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/stealth": {
+        "ability": "dexterity",
+        "training": "none",
+        "value": 1,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Dexterity modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/dexterity/modifier/value"
+            }
+          ]
+        }
+      },
+      "srd-5.2:skill/survival": {
+        "ability": "wisdom",
+        "training": "proficient",
+        "value": 3,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Wisdom modifier",
+              "operation": "start",
+              "value": 1,
+              "input": "/statistics/abilities/wisdom/modifier/value"
+            },
+            {
+              "label": "Proficiency Bonus",
+              "operation": "add",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ]
+        }
+      }
+    },
+    "passivePerception": {
+      "value": 13,
+      "derivation": {
+        "steps": [
+          {
+            "label": "Base",
+            "operation": "start",
+            "value": 10
+          },
+          {
+            "label": "Perception bonus",
+            "operation": "add",
+            "value": 3,
+            "input": "/statistics/skills/srd-5.2:skill~1perception/value"
+          }
+        ]
+      }
+    },
+    "hitPointMaximum": {
+      "value": 12,
+      "derivation": {
+        "steps": [
+          {
+            "label": "Fighter, character level 1",
+            "operation": "start",
+            "value": 10,
+            "input": "/progression/history/0/hitPoints/value"
+          },
+          {
+            "label": "Constitution modifier for 1 level",
+            "operation": "add",
+            "value": 2
+          }
+        ],
+        "explanation": "Each level adds its die result and the Constitution modifier."
+      }
+    },
+    "armorClass": {
+      "value": 17,
+      "derivation": {
+        "steps": [
+          {
+            "label": "Chain Mail",
+            "operation": "start",
+            "value": 16,
+            "source": {
+              "id": "srd-5.2:armor/chain-mail",
+              "name": "Chain Mail"
+            }
+          },
+          {
+            "label": "Defense",
+            "operation": "add",
+            "value": 1,
+            "source": {
+              "id": "srd-5.2:feat/defense",
+              "name": "Defense"
+            }
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Unarmored",
+            "value": 11,
+            "explanation": "10 plus the Dexterity modifier. Not used because the character wears armor."
+          }
+        ],
+        "explanation": "Heavy armor sets a fixed Armor Class, so the Dexterity modifier is not used. The Defense feat adds 1 while armor is worn."
+      }
+    },
+    "initiative": {
+      "value": 1,
+      "derivation": {
+        "steps": [
+          {
+            "label": "Dexterity modifier",
+            "operation": "start",
+            "value": 1,
+            "input": "/statistics/abilities/dexterity/modifier/value"
+          }
+        ]
+      }
+    },
+    "speeds": {
+      "walk": {
+        "value": 35
+      }
+    },
+    "jumpDistances": {
+      "longJump": {
+        "running": {
+          "value": 17,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Strength score",
+                "operation": "start",
+                "value": 17,
+                "input": "/statistics/abilities/strength/score/value"
+              }
+            ],
+            "explanation": "With a run-up, a Long Jump covers as many feet as the Strength score."
+          }
+        },
+        "standing": {
+          "value": 8,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Running distance",
+                "operation": "start",
+                "value": 17,
+                "input": "/statistics/jumpDistances/longJump/running/value"
+              },
+              {
+                "label": "Half without a run-up",
+                "operation": "multiply",
+                "value": 0.5,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      },
+      "highJump": {
+        "running": {
+          "value": 6,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Base height",
+                "operation": "start",
+                "value": 3
+              },
+              {
+                "label": "Strength modifier",
+                "operation": "add",
+                "value": 3,
+                "input": "/statistics/abilities/strength/modifier/value"
+              }
+            ]
+          }
+        },
+        "standing": {
+          "value": 3,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Running distance",
+                "operation": "start",
+                "value": 6,
+                "input": "/statistics/jumpDistances/highJump/running/value"
+              },
+              {
+                "label": "Half without a run-up",
+                "operation": "multiply",
+                "value": 0.5,
+                "round": "down"
+              }
+            ]
+          }
+        }
+      },
+      "runUp": {
+        "value": 10
+      }
+    },
+    "hitDice": {
+      "d10": 1
+    },
+    "attunementLimit": {
+      "value": 3
+    },
+    "carryingCapacity": {
+      "value": 510,
+      "derivation": {
+        "steps": [
+          {
+            "label": "Strength score",
+            "operation": "start",
+            "value": 17,
+            "input": "/statistics/abilities/strength/score/value"
+          },
+          {
+            "label": "Pounds per point for a Medium creature",
+            "operation": "multiply",
+            "value": 15
+          },
+          {
+            "label": "Powerful Build",
+            "operation": "multiply",
+            "value": 2,
+            "source": {
+              "id": "srd-5.2:trait/goliath/powerful-build",
+              "name": "Powerful Build"
+            }
+          }
+        ]
+      }
+    },
+    "attacks": [
+      {
+        "name": "Greatsword",
+        "item": "greatsword",
+        "ability": "strength",
+        "attackBonus": {
+          "value": 5,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Strength modifier",
+                "operation": "start",
+                "value": 3,
+                "input": "/statistics/abilities/strength/modifier/value"
+              },
+              {
+                "label": "Proficiency Bonus",
+                "operation": "add",
+                "value": 2,
+                "input": "/statistics/proficiencyBonus/value"
+              }
+            ]
+          }
+        },
+        "damage": [
+          {
+            "dice": "2d6",
+            "bonus": {
+              "value": 3,
+              "derivation": {
+                "steps": [
+                  {
+                    "label": "Strength modifier",
+                    "operation": "start",
+                    "value": 3,
+                    "input": "/statistics/abilities/strength/modifier/value"
+                  }
+                ]
+              }
+            },
+            "types": [
+              {
+                "id": "srd-5.2:damage-type/slashing",
+                "name": "Slashing"
+              }
+            ]
+          }
+        ],
+        "type": "melee-weapon",
+        "mode": "melee",
+        "ready": true,
+        "properties": [
+          {
+            "id": "srd-5.2:weapon-property/heavy",
+            "name": "Heavy"
+          },
+          {
+            "id": "srd-5.2:weapon-property/two-handed",
+            "name": "Two-Handed"
+          }
+        ],
+        "reach": 5,
+        "mastery": {
+          "id": "srd-5.2:mastery/graze",
+          "name": "Graze"
+        }
+      },
+      {
+        "name": "Flail",
+        "item": "flail",
+        "ability": "strength",
+        "attackBonus": {
+          "value": 5,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Strength modifier",
+                "operation": "start",
+                "value": 3,
+                "input": "/statistics/abilities/strength/modifier/value"
+              },
+              {
+                "label": "Proficiency Bonus",
+                "operation": "add",
+                "value": 2,
+                "input": "/statistics/proficiencyBonus/value"
+              }
+            ]
+          }
+        },
+        "damage": [
+          {
+            "dice": "1d8",
+            "bonus": {
+              "value": 3,
+              "derivation": {
+                "steps": [
+                  {
+                    "label": "Strength modifier",
+                    "operation": "start",
+                    "value": 3,
+                    "input": "/statistics/abilities/strength/modifier/value"
+                  }
+                ]
+              }
+            },
+            "types": [
+              {
+                "id": "srd-5.2:damage-type/bludgeoning",
+                "name": "Bludgeoning"
+              }
+            ]
+          }
+        ],
+        "type": "melee-weapon",
+        "mode": "melee",
+        "ready": false,
+        "reach": 5,
+        "mastery": {
+          "id": "srd-5.2:mastery/sap",
+          "name": "Sap"
+        }
+      },
+      {
+        "name": "Javelin, thrown",
+        "item": "javelins",
+        "ability": "strength",
+        "attackBonus": {
+          "value": 5,
+          "derivation": {
+            "steps": [
+              {
+                "label": "Strength modifier",
+                "operation": "start",
+                "value": 3,
+                "input": "/statistics/abilities/strength/modifier/value"
+              },
+              {
+                "label": "Proficiency Bonus",
+                "operation": "add",
+                "value": 2,
+                "input": "/statistics/proficiencyBonus/value"
+              }
+            ]
+          }
+        },
+        "damage": [
+          {
+            "dice": "1d6",
+            "bonus": {
+              "value": 3,
+              "derivation": {
+                "steps": [
+                  {
+                    "label": "Strength modifier",
+                    "operation": "start",
+                    "value": 3,
+                    "input": "/statistics/abilities/strength/modifier/value"
+                  }
+                ]
+              }
+            },
+            "types": [
+              {
+                "id": "srd-5.2:damage-type/piercing",
+                "name": "Piercing"
+              }
+            ]
+          }
+        ],
+        "type": "melee-weapon",
+        "mode": "ranged",
+        "ready": false,
+        "properties": [
+          {
+            "id": "srd-5.2:weapon-property/thrown",
+            "name": "Thrown"
+          }
+        ],
+        "range": {
+          "normal": 30,
+          "long": 120
+        },
+        "mastery": {
+          "id": "srd-5.2:mastery/slow",
+          "name": "Slow"
+        }
+      }
+    ],
+    "saveDcs": [
+      {
+        "ref": {
+          "id": "srd-5.2:action/unarmed-strike",
+          "name": "Unarmed Strike"
+        },
+        "name": "Grapple or Shove",
+        "ability": "strength",
+        "saves": [
+          "strength",
+          "dexterity"
+        ],
+        "value": 13,
+        "derivation": {
+          "steps": [
+            {
+              "label": "Base",
+              "operation": "start",
+              "value": 8
+            },
+            {
+              "label": "Strength modifier",
+              "operation": "add",
+              "value": 3,
+              "input": "/statistics/abilities/strength/modifier/value"
+            },
+            {
+              "label": "Proficiency Bonus",
+              "operation": "add",
+              "value": 2,
+              "input": "/statistics/proficiencyBonus/value"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

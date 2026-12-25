@@ -1,61 +1,60 @@
 {
-  "$schema": "https://bmlindsey.github.io/open-rules-question-json/schemas/0.1.0/question.schema.json",
-  "format": "open-rules-question-json",
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
   "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
   "id": "1042",
   "revision": 1,
   "title": "The stuck gate",
-  "context": {"system": "5e", "edition": "2024", "language": "en"},
-  "rights": {"license": {"spdx": "MIT"}, "authors": [{"name": "Open Rules Question JSON contributors"}]},
-  "scenario": "Oda tries to force a stuck gate open. The GM calls for a Strength (Athletics) check with a DC of 16. Oda is proficient in Athletics, and nothing else affects the check.",
+  "scenario": "Oda tries to force a stuck gate open. The DM calls for a DC 16 Strength (Athletics) check. Oda is proficient in Athletics, and nothing else affects the check.",
   "prompt": "Oda rolls the die shown. Does the gate open? Explain how you reached the total.",
   "participants": [
-    {"id": "oda", "label": "Oda", "kind": "character", "record": {"collection": "characters", "id": "3b0e4d52-6c1f-4a7e-9d38-51f2a86c7e10"}},
-    {"id": "gate", "label": "Stuck gate", "kind": "object"}
+    {"id": "oda", "name": "Oda Stonehand", "kind": "character", "record": {"collection": "characters", "id": "6c1de0a4-52a5-4c0e-9a55-0d4c1c1a7e01"}},
+    {"id": "gate", "name": "Stuck gate", "kind": "object"}
   ],
-  "facts": [{"id": "dc", "kind": "5e-2024:difficulty-class", "label": "DC to force the gate", "value": 16, "subject": "gate"}],
-  "rolls": [
-    {
-      "id": "check",
-      "purpose": "Strength (Athletics) check",
-      "participantId": "oda",
-      "die": {"kind": "integer", "sides": 20},
-      "results": [{"id": "1", "value": 11}]
-    }
+  "facts": [{"id": "dc", "kind": "dc", "subject": "gate", "value": 16}],
+  "rolls": [{"id": "check", "label": "Strength (Athletics) check", "purpose": "d20-test", "sides": 20, "results": [{"id": "d1", "value": 11}]}],
+  "learningObjective": "Work out a proficient check and compare it with its DC when the two are equal.",
+  "classifications": [
+    {"ref": {"collection": "topics", "id": "ability-checks"}, "role": "practice-topic"},
+    {"ref": {"collection": "topics", "id": "meets-or-beats"}, "role": "practice-application"}
   ],
-  "metadata": {
-    "learningObjective": "Work out a proficient check and compare it with its DC when the two are equal.",
-    "links": [
-      {"ref": {"collection": "curriculum", "id": "ability-checks"}, "role": "practice-topic"},
-      {"ref": {"collection": "curriculum", "id": "meets-or-beats"}, "role": "practice-application"}
-    ]
-  },
   "answer": {
     "ruling": "Yes. The total is 16, and a total equal to the DC succeeds.",
-    "explanation": [
+    "adjudication": {"kind": "dm-choice-given", "note": "The DM has already chosen the check and its DC."},
+    "explanations": [
       {
         "id": "total",
-        "title": "Work out the total",
+        "heading": "Work out the total",
         "text": "A Strength check uses the Strength modifier, +3. Oda is proficient in Athletics, so the Proficiency Bonus, +2, is added once.",
-        "basis": {"rollIds": ["check"], "records": [{"collection": "characters", "id": "3b0e4d52-6c1f-4a7e-9d38-51f2a86c7e10"}]},
-        "references": [
-          {"ref": {"collection": "rules", "id": "srd-5.2:rule/ability-check"}, "entry": "main", "role": "governing"},
-          {"ref": {"collection": "rules", "id": "srd-5.2:rule/proficiency"}, "role": "governing"}
+        "rollIds": ["check"],
+        "participantIds": ["oda"],
+        "citations": [
+          {
+            "id": "check",
+            "role": "governing",
+            "book": "phb-2024",
+            "chapter": "Playing the Game",
+            "heading": "Ability Checks",
+            "page": 10,
+            "ref": {"collection": "rules", "id": "5e-2024:rule/ability-check"},
+            "citationId": "play"
+          },
+          {"id": "proficiency", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Proficiency", "page": 13}
         ],
         "calculations": [
           {
             "id": "check-total",
             "label": "Check total",
             "method": "arithmetic",
-            "use": "applied",
             "steps": [
-              {"operation": "start", "operand": {"label": "Die", "value": 11, "source": {"type": "die", "rollId": "check", "resultId": "1"}}},
+              {"operation": "start", "operand": {"label": "Die", "value": 11, "source": {"type": "roll", "rollId": "check", "resultId": "d1"}}},
               {
                 "operation": "add",
                 "operand": {
                   "label": "Strength modifier",
                   "value": 3,
-                  "source": {"type": "record", "participantId": "oda", "pointer": "/statistics/abilities/strength/modifier/value"}
+                  "source": {"type": "record", "participant": "oda", "pointer": "/statistics/abilities/strength/modifier/value", "basis": "baseline"}
                 }
               },
               {
@@ -63,7 +62,7 @@
                 "operand": {
                   "label": "Proficiency Bonus",
                   "value": 2,
-                  "source": {"type": "record", "participantId": "oda", "pointer": "/statistics/proficiencyBonus/value"}
+                  "source": {"type": "record", "participant": "oda", "pointer": "/statistics/proficiencyBonus/value", "basis": "baseline"}
                 }
               }
             ],
@@ -73,21 +72,20 @@
       },
       {
         "id": "compare",
-        "title": "Compare with the DC",
+        "heading": "Compare it with the DC",
         "text": "A check succeeds when the total equals or exceeds the DC. 16 equals 16, so it succeeds.",
-        "basis": {"factIds": ["dc"], "blockIds": ["total"]},
-        "references": [{"ref": {"collection": "rules", "id": "srd-5.2:rule/difficulty-class"}, "entry": "main", "role": "governing"}],
+        "factIds": ["dc"],
+        "calculationIds": ["check-total"],
+        "citations": [{"id": "dc", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Difficulty Class", "page": 366}],
         "calculations": [
           {
             "id": "meets-dc",
             "label": "Total reaches the DC",
             "method": "comparison",
-            "use": "applied",
             "left": {"label": "Check total", "value": 16, "source": {"type": "calculation", "calculationId": "check-total"}},
             "operator": "ge",
             "right": {"label": "DC", "value": 16, "source": {"type": "fact", "factId": "dc"}},
-            "result": {"value": true},
-            "expression": "16 ≥ 16"
+            "result": {"value": true}
           }
         ]
       }
@@ -95,22 +93,20 @@
     "outcomes": [
       {
         "id": "success",
-        "kind": "5e-2024:ability-check",
-        "label": "The check succeeds",
+        "kind": "check-result",
+        "text": "The check succeeds.",
         "subject": "oda",
-        "object": "gate",
-        "status": "succeeded",
-        "blockIds": ["compare"],
+        "value": "success",
+        "explanationIds": ["compare"],
         "calculationIds": ["meets-dc"]
       },
-      {"id": "opened", "kind": "5e-2024:opened", "label": "The gate opens", "subject": "gate", "effect": {"type": "applied"}, "blockIds": ["compare"]}
+      {"id": "opened", "kind": "other", "text": "The gate opens.", "subject": "gate", "explanationIds": ["compare"]}
     ],
-    "adjudication": {"basis": "adjudicator-decided", "explanation": "The GM chose the DC. Once it is set, the rules decide the rest.", "factIds": ["dc"]},
     "keyPoints": [
-      {"id": "both", "text": "Both the Strength modifier and the Proficiency Bonus are added, once each.", "blockIds": ["total"]},
-      {"id": "equal", "text": "Equal to the DC is enough.", "blockIds": ["compare"]}
-    ],
-    "commonMistakes": ["Adding the Proficiency Bonus on top of the finished Athletics bonus, which already includes it."],
-    "counterfactuals": [{"change": "Oda is not proficient in Athletics.", "effect": "The total is 14 and the gate stays shut."}]
-  }
+      {"id": "both", "text": "Both the Strength modifier and the Proficiency Bonus are added, once each.", "explanationIds": ["total"]},
+      {"id": "equal", "text": "Equal to the DC is enough.", "explanationIds": ["compare"]}
+    ]
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
 }
