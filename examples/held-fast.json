@@ -1,0 +1,80 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "1050",
+  "revision": 1,
+  "title": "Held fast",
+  "scenario": "Tam takes the Dodge action. Before Tam's next turn, a brute grapples Tam. While Tam is still Grappled, a guard standing 5 feet away stabs at Tam with a spear. Tam can see both enemies. On Tam's next turn, still held by the brute, Tam swings a sword at the guard. Nothing else affects either attack.",
+  "prompt": "Does the guard's attack have Advantage, Disadvantage or neither? What about Tam's attack?",
+  "participants": [
+    {"id": "tam", "name": "Tam", "kind": "character"},
+    {"id": "brute", "name": "Brute", "kind": "creature"},
+    {"id": "guard", "name": "Guard", "kind": "creature"}
+  ],
+  "facts": [
+    {"id": "dodged", "kind": "circumstance", "subject": "tam", "value": "Tam took the Dodge action on the last turn."},
+    {"id": "held", "kind": "grappled-by", "subject": "tam", "object": "brute", "value": true, "when": "During both attacks"},
+    {"id": "tam-sees-guard", "kind": "visibility", "subject": "tam", "object": "guard", "value": true},
+    {"id": "guard-distance", "kind": "distance", "subject": "guard", "object": "tam", "value": 5, "unit": "ft"}
+  ],
+  "learningObjective": "Notice how one condition changes rolls by and against a creature.",
+  "classifications": [
+    {"ref": {"collection": "topics", "id": "conditions"}, "role": "practice-topic"},
+    {"ref": {"collection": "topics", "id": "advantage"}, "role": "practice-topic"}
+  ],
+  "answer": {
+    "ruling": "The guard's attack has neither, because being Grappled ended the benefits of Tam's Dodge. Tam's attack has Disadvantage, because the guard is not the one holding Tam.",
+    "adjudication": {"kind": "rules-determined"},
+    "explanations": [
+      {
+        "id": "no-speed",
+        "heading": "Grappled stops Tam",
+        "text": "A Grappled creature has a Speed of 0.",
+        "factIds": ["held"],
+        "citations": [{"id": "grappled", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Grappled [Condition]", "page": 367}]
+      },
+      {
+        "id": "dodge-ends",
+        "heading": "Dodge no longer helps",
+        "text": "Dodge normally gives Disadvantage to attackers that Tam can see. Its benefits are lost while Tam's Speed is 0, so the guard rolls normally.",
+        "factIds": ["dodged", "held", "tam-sees-guard"],
+        "citations": [{"id": "dodge", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Dodge [Action]", "page": 366}]
+      },
+      {
+        "id": "other-target",
+        "heading": "Tam attacks someone else",
+        "text": "A Grappled creature has Disadvantage on attacks against anyone except the creature that holds it. The brute holds Tam, and Tam attacks the guard.",
+        "factIds": ["held"],
+        "citations": [{"id": "grappled", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Grappled [Condition]", "page": 367}]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "guard-normal",
+        "kind": "roll-mode",
+        "text": "The guard's attack is rolled normally.",
+        "subject": "guard",
+        "object": "tam",
+        "value": "normal",
+        "explanationIds": ["no-speed", "dodge-ends"]
+      },
+      {
+        "id": "tam-disadvantage",
+        "kind": "roll-mode",
+        "text": "Tam's attack against the guard has Disadvantage.",
+        "subject": "tam",
+        "object": "guard",
+        "value": "disadvantage",
+        "explanationIds": ["other-target"]
+      }
+    ],
+    "keyPoints": [
+      {"id": "ends", "text": "A Speed of 0 ends the benefits of Dodge.", "explanationIds": ["dodge-ends"]},
+      {"id": "holder", "text": "Only attacks against the brute would escape the Disadvantage.", "explanationIds": ["other-target"]}
+    ]
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
+}

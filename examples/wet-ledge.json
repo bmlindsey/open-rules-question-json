@@ -1,0 +1,107 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "1049",
+  "revision": 1,
+  "title": "The wet ledge",
+  "scenario": "Mira edges along a cliff path. The DM calls for a DC 14 Dexterity (Acrobatics) check. A spell gives Mira Advantage on the check, and so does a friend's Help. The wet stone gives Disadvantage. The first d20 shows 8. If a second d20 is needed, it shows 15. Mira uses no other features, and nothing else affects the check.",
+  "prompt": "How many d20s does Mira roll, and does the check succeed?",
+  "participants": [{"id": "mira", "name": "Mira", "kind": "character", "record": {"collection": "adventurers", "id": "mira"}}],
+  "facts": [
+    {"id": "dc", "kind": "dc", "value": 14},
+    {"id": "helpful", "kind": "circumstance", "subject": "mira", "value": "A spell and a friend's Help each give Advantage on the check."},
+    {"id": "wet", "kind": "circumstance", "subject": "mira", "value": "The wet stone gives Disadvantage on the check."},
+    {"id": "nothing-else", "kind": "circumstance", "subject": "mira", "value": "Mira uses no other features, and nothing else affects the check."}
+  ],
+  "rolls": [
+    {
+      "id": "check",
+      "label": "d20s in order, the second only if needed",
+      "purpose": "d20-test",
+      "sides": 20,
+      "results": [{"id": "d1", "value": 8}, {"id": "d2", "value": 15}]
+    }
+  ],
+  "learningObjective": "Settle Advantage and Disadvantage before working out the total.",
+  "classifications": [
+    {"ref": {"collection": "topics", "id": "ability-checks"}, "role": "practice-topic"},
+    {"ref": {"collection": "topics", "id": "advantage"}, "role": "practice-topic"}
+  ],
+  "answer": {
+    "ruling": "Mira rolls one d20 and fails. Advantage and Disadvantage cancel, and the total of 13 is below DC 14.",
+    "adjudication": {"kind": "dm-choice-given", "note": "The DM has already chosen the check, its DC and what gives Advantage or Disadvantage."},
+    "explanations": [
+      {
+        "id": "cancel",
+        "heading": "The two cancel",
+        "text": "When a roll has both Advantage and Disadvantage, it has neither, and one d20 is rolled. The number of sources does not matter, so two for Advantage do not outweigh one for Disadvantage. Only the first d20, the 8, is rolled.",
+        "factIds": ["helpful", "wet"],
+        "rollIds": ["check"],
+        "citations": [{"id": "cancel", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "They Don't Stack", "page": 12}]
+      },
+      {
+        "id": "total",
+        "heading": "Work out the total",
+        "text": "Mira's Acrobatics bonus is +5, so the total is 13. That is below 14, so the check fails.",
+        "factIds": ["dc", "nothing-else"],
+        "citations": [{"id": "check", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Ability Checks", "page": 10}],
+        "calculations": [
+          {
+            "id": "check-total",
+            "label": "Check total",
+            "method": "arithmetic",
+            "steps": [
+              {"operation": "start", "operand": {"label": "First d20", "value": 8, "source": {"type": "roll", "rollId": "check", "resultId": "d1"}}},
+              {
+                "operation": "add",
+                "operand": {
+                  "label": "Acrobatics bonus",
+                  "value": 5,
+                  "source": {"type": "record", "participant": "mira", "pointer": "/skills/acrobatics", "basis": "baseline"}
+                }
+              }
+            ],
+            "result": {"value": 13}
+          },
+          {
+            "id": "meets-dc",
+            "label": "Total reaches the DC",
+            "method": "comparison",
+            "left": {"label": "Check total", "value": 13, "source": {"type": "calculation", "calculationId": "check-total"}},
+            "operator": "ge",
+            "right": {"label": "DC", "value": 14, "source": {"type": "fact", "factId": "dc"}},
+            "result": {"value": false}
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "one-die",
+        "kind": "roll-mode",
+        "text": "The check is rolled with neither Advantage nor Disadvantage.",
+        "subject": "mira",
+        "value": "normal",
+        "explanationIds": ["cancel"]
+      },
+      {
+        "id": "fails",
+        "kind": "check-result",
+        "text": "The check fails.",
+        "subject": "mira",
+        "value": "failure",
+        "explanationIds": ["total"],
+        "calculationIds": ["meets-dc"]
+      }
+    ],
+    "keyPoints": [
+      {"id": "one", "text": "One source on each side is enough to cancel, whatever the count.", "explanationIds": ["cancel"]},
+      {"id": "first", "text": "Only the first d20 is rolled, so the 15 does not matter.", "explanationIds": ["cancel"]},
+      {"id": "below", "text": "13 is below DC 14.", "explanationIds": ["total"]}
+    ]
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
+}

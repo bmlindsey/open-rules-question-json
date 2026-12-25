@@ -39,7 +39,15 @@
       "format": "example-topics",
       "schemaVersion": "1",
       "license": "MIT",
-      "file": {"path": "data/topics.json", "sha256": "ad6523e0139d854f75d01c1bd2a30dbfabb66439a7128bf5443b120277bb497c", "pointer": "/topics"}
+      "file": {"path": "data/topics.json", "sha256": "2cd060d40605cb3a535c3ed027559a68a1fe13a8c3cbacf70c3c9a5d050c7104", "pointer": "/topics"}
+    },
+    {
+      "name": "adventurers",
+      "format": "example-adventurers",
+      "schemaVersion": "1",
+      "license": "MIT",
+      "file": {"path": "data/adventurers.json", "sha256": "88717495969a242cdf4f498df0e71fdb03731301c88801e3f2f2b00148fdb859", "pointer": "/adventurers"},
+      "idPointer": "/id"
     }
   ]
 }
