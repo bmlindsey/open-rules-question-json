@@ -41,9 +41,9 @@
     "text": {"description": "Plain text with at least one visible character. Never HTML or code.", "type": "string", "pattern": "\\S"},
     "localId": {"description": "Name of a part of this file. Case-sensitive.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"},
     "recordId": {"description": "Id of an outside record, exactly as that record writes it.", "type": "string", "pattern": "^\\S{1,200}$"},
-    "pointer": {"description": "JSON Pointer (RFC 6901). Empty means the whole record.", "type": "string", "pattern": "^(/([^/~]|~[01])*)*$"},
+    "pointer": {"description": "Path to a value inside a record, such as /statistics/armorClass/value (a JSON Pointer, RFC 6901). Empty means the whole record.", "type": "string", "pattern": "^(/([^/~]|~[01])*)*$"},
     "extensions": {
-      "description": "Application data, under a reverse-DNS name the application controls. Must not change the meaning of any other field.",
+      "description": "Data for a particular app, under a web domain its owner controls, written backwards, such as com.example.app. Must not change the meaning of any other field.",
       "type": "object",
       "propertyNames": {"pattern": "^[a-z0-9-]+(?:\\.[a-z0-9-]+)+$"},
       "additionalProperties": {"type": "object"}

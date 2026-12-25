@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Check that the three formats still fit together.
+"""Check that the character, rules reference and question formats work together.
 
 Usage: python scripts/compatibility.py CHARACTER_REPO REFERENCE_REPO
 Needs: pip install "jsonschema[format]"
 
-Each folder is a checkout of open-character-json-5e-2024 and of
-open-rules-reference-json-5e-2024. Nothing is fetched or changed.
+CHARACTER_REPO is a folder with a copy of open-character-json-5e-2024, and
+REFERENCE_REPO is one with a copy of open-rules-reference-json-5e-2024.
+Nothing is downloaded or changed.
 
 Exit codes: 0 everything fits, 1 something does not.
 """
@@ -72,8 +73,8 @@ def main(character, reference):
     c = load(character / "schemas/0.1.0/character.schema.json")["$defs"]
     q = load(QUESTION / "schemas/0.1.0/question.schema.json")["$defs"]
     r = load(reference / "schemas/0.1.0/corpus.schema.json")["$defs"]
-    pilot_path = reference / "drafts/pilot.json"
-    pilot = load(pilot_path)
+    corpus_path = reference / "drafts/pilot.json"
+    corpus = load(corpus_path)
 
     # The same words mean the same things
     report("content ids have one form", c["contentId"]["pattern"] == r["conceptId"]["pattern"])
@@ -89,7 +90,7 @@ def main(character, reference):
     # Shared files
     report("the copied character is unchanged",
            (character / "examples/fighter-1.json").read_bytes() == (QUESTION / "examples/data/oda-stonehand.json").read_bytes(),
-           "copy examples/fighter-1.json again and bind it")
+           "examples/data/oda-stonehand.json differs from examples/fighter-1.json")
     good, detail = validate(reference, QUESTION / "examples/data/rules.json")
     report("the example rules are a valid corpus", good, detail)
 
@@ -97,16 +98,16 @@ def main(character, reference):
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder) / "examples"
         shutil.copytree(QUESTION / "examples", folder)
-        shutil.copy(pilot_path, folder / "data/rules.json")
+        shutil.copy(corpus_path, folder / "data/rules.json")
         bindings = load(folder / "bindings.json")
         for collection in bindings["collections"]:
             if collection["name"] == "rules":
-                collection.update(version=pilot["version"], schemaVersion=pilot["schemaVersion"])
-                collection["file"]["sha256"] = hashlib.sha256(pilot_path.read_bytes()).hexdigest()
+                collection.update(version=corpus["version"], schemaVersion=corpus["schemaVersion"])
+                collection["file"]["sha256"] = hashlib.sha256(corpus_path.read_bytes()).hexdigest()
         (folder / "bindings.json").write_text(json.dumps(bindings), encoding="utf-8")
         questions = sorted(path for path in folder.glob("*.json") if path.name != "bindings.json")
         good, detail = validate(QUESTION, "--require-resolved", "--bindings", folder / "bindings.json", *questions)
-        report("every example question works with the pilot corpus", good, detail)
+        report("every example question works with the rules reference", good, detail)
 
     # Ids in the example characters use kinds that the reference knows
     kinds = set(re.findall(r"`([a-z-]+)`", (reference / "SPECIFICATION.md").read_text(encoding="utf-8").partition("### The kind")[2].partition("### ")[0]))
