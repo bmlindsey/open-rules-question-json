@@ -1,7 +1,6 @@
 name: Compatibility
 
-# The same file is in all three repositories. The repository that changed is
-# checked as proposed, and the other two as they are on main.
+# Checks that the character, rules reference and question formats work together.
 on:
   pull_request:
   push:

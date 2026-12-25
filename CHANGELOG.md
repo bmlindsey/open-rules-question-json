@@ -1,18 +1,20 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (draft)
 
-Working draft for fifth edition (2024): specification, schemas for questions and bindings, a validator, ten examples, and tests. It replaces an earlier unreleased draft that was not tied to one game.
+The first version of the format, for fifth edition (2024). It includes:
 
-Changed after the first ten-question pilot:
+- a [guide to the format](SPECIFICATION.md)
+- schemas for questions, and for the bindings files that say where other files are
+- a checker that finds missing parts, math mistakes and broken links
+- ten example questions
 
-- The place written in a citation is compared with the one its `citationId` leads to. Bindings can say where that place is kept, with `locatorPointer`.
-- A check, save, attack or eligibility result must fit the comparisons it names.
-- Every list that a pointer passes through needs its own assertion, or gives a warning.
-- New outcome `roll-mode`, for Advantage, Disadvantage or neither.
-- A citation and a material can name an `entry` under the heading and an `endPage`, as Open Rules Reference JSON does.
-- A single bound file that states another format, format version or version than the bindings is refused.
-- A condition or damage type can no longer be written as an SRD content id. Use the word, such as `prone`.
-- The rules reference in the examples is a valid Open Rules Reference JSON corpus.
-- Facts can hold homebrew abilities and skills, and resource and weapon keys as a character record writes them. A level, ability score, Proficiency Bonus or Exhaustion level outside the usual range gives a warning, not an error.
-- Three examples based on pilot questions: `wet-ledge`, `held-fast` and `over-the-stream`.
+With this version, a question can:
+
+- describe a situation, ask an open question and explain the answer step by step
+- say where each rule is printed: book, chapter, heading, entry and pages
+- list the people, places, distances, conditions and dice involved
+- show the math behind an answer
+- use numbers from a character file or another file
+- give results such as a hit, a failed save, damage, or a roll with Advantage or Disadvantage
+- include homebrew abilities, skills, conditions and books
