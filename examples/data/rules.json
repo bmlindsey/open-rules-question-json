@@ -1,22 +1,20 @@
 {
-  "note": "A small stand-in for a rules reference. Page numbers have not been checked against the book.",
+  "note": "A small stand-in for a rules reference.",
   "concepts": [
     {
-      "format": "orrjson-concept",
-      "id": "5e-2024:rule/ability-check",
+      "id": "srd-5.2:rule/ability-check",
       "name": "Ability Check",
       "citations": [
-        {"id": "glossary", "locator": {"kind": "print", "chapter": "Rules Glossary", "heading": "Ability Check", "page": 360}},
-        {"id": "play", "locator": {"kind": "print", "chapter": "Playing the Game", "heading": "Ability Checks", "page": 10}}
+        {"id": "glossary", "locator": {"book": "phb-2024", "chapter": "Rules Glossary", "heading": "Ability Check", "page": 360}},
+        {"id": "play", "locator": {"book": "phb-2024", "chapter": "Playing the Game", "heading": "Ability Checks", "page": 10}}
       ]
     },
     {
-      "format": "orrjson-concept",
-      "id": "5e-2024:rule/difficulty-class",
+      "id": "srd-5.2:rule/difficulty-class",
       "name": "Difficulty Class",
       "citations": [
-        {"id": "glossary", "locator": {"kind": "print", "chapter": "Rules Glossary", "heading": "Difficulty Class", "page": 366}},
-        {"id": "play", "locator": {"kind": "print", "chapter": "Playing the Game", "heading": "Difficulty Class", "page": 11}}
+        {"id": "glossary", "locator": {"book": "phb-2024", "chapter": "Rules Glossary", "heading": "Difficulty Class", "page": 366}},
+        {"id": "play", "locator": {"book": "phb-2024", "chapter": "Playing the Game", "heading": "Difficulty Class", "page": 11}}
       ]
     }
   ]

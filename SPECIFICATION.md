@@ -1,6 +1,6 @@
 # Open Rules Question JSON Specification for 5e (2024)
 
-Version 0.1.0, working draft, 24 December 2026
+Version 0.1.0, 25 December 2026
 
 Open Rules Question JSON (ORQJSON) is a file format for one worked rules question for fifth edition (2024): a situation at the table, an open question about it, and an answer that explains every step and says where the rules are printed. A simple reader can show the question and the answer as text. A teaching tool can also show where each number came from and which rule decided each step.
 
@@ -216,7 +216,7 @@ A citation says where a rule is printed:
 { "id": "grappled", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Grappled", "page": 367 }
 ```
 
-- `book` is `phb-2024`, `dmg-2024`, `mm-2025`, `srd-5.2.1`, `basic-rules-2024` or an added word. It needs a `heading`.
+- `book` is `phb-2024`, `dmg-2024`, `mm-2024`, `srd-5.2.1`, `basic-rules-2024` or an added word. It needs a `heading`.
 - `page` is the printed page. **Leave it out until someone has looked it up.** Never estimate one.
 - `url` may lead to the same passage online. It does not replace the heading.
 - `ref` names the rule in a rules reference, if there is one, and `citationId` names one of the printed locations listed there. A citation needs a `book`, a `ref` or both. If it has both, they must describe the same rule. The `book`, `chapter`, `heading` and `page` written beside a `citationId` must be the ones listed there. Letter case, spacing and the style of quotation marks may differ.
@@ -319,7 +319,7 @@ A bindings file says exactly which files the collections are:
     },
     {
       "name": "rules",
-      "format": "orrjson-concept",
+      "format": "orrjson",
       "schemaVersion": "0.1.0",
       "file": { "path": "rules.json", "sha256": "…", "pointer": "/concepts" },
       "idPointer": "/id",
@@ -388,7 +388,7 @@ A question bank may ask for more than this format does, and check it separately.
 
 ## 14. Versions
 
-The specification uses Semantic Versioning. A released version never changes, and neither does the address of its schema. Version 0.1.0 is not released yet, so its schema may still change. During 0.x, a new minor version may break questions and then comes with migration notes. Each schema accepts only its own exact `schemaVersion`.
+The specification uses Semantic Versioning. A released version never changes, and neither does the address of its schema. During 0.x, a new minor version may break questions and then comes with migration notes. Each schema accepts only its own exact `schemaVersion`.
 
 The version of the format, the `revision` of a question and the version of a collection are independent of each other.
 

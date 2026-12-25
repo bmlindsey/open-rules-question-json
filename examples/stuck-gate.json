@@ -37,7 +37,7 @@
             "chapter": "Playing the Game",
             "heading": "Ability Checks",
             "page": 10,
-            "ref": {"collection": "rules", "id": "5e-2024:rule/ability-check"},
+            "ref": {"collection": "rules", "id": "srd-5.2:rule/ability-check"},
             "citationId": "play"
           },
           {"id": "proficiency", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Proficiency", "page": 13}
