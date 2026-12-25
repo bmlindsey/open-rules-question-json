@@ -1,0 +1,41 @@
+name: Compatibility
+
+# The same file is in all three repositories. The repository that changed is
+# checked as proposed, and the other two as they are on main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  three-formats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: bmlindsey/open-character-json-5e-2024
+          ref: ${{ github.repository == 'bmlindsey/open-character-json-5e-2024' && github.sha || 'main' }}
+          path: character
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: bmlindsey/open-rules-reference-json-5e-2024
+          ref: ${{ github.repository == 'bmlindsey/open-rules-reference-json-5e-2024' && github.sha || 'main' }}
+          path: reference
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: bmlindsey/open-rules-question-json-5e-2024
+          ref: ${{ github.repository == 'bmlindsey/open-rules-question-json-5e-2024' && github.sha || 'main' }}
+          path: question
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "jsonschema[format]==4.26.0"
+      - run: python question/scripts/compatibility.py character reference

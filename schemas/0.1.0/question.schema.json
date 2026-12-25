@@ -60,6 +60,19 @@
       "type": "string",
       "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
     },
+    "addedTerm": {
+      "description": "A word for something that the list beside it does not have. The SRD prefix is refused, because the list already has every SRD word.",
+      "allOf": [{"$ref": "#/$defs/term"}, {"not": {"pattern": "^srd-5\\.2:"}}]
+    },
+    "recordKey": {
+      "description": "The key of an entry in a character record, such as a resource or a weapon, exactly as the record writes it.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "ability": {
+      "description": "An ability. Homebrew ones are written prefix:word, as in a character record.",
+      "anyOf": [{"enum": ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]}, {"$ref": "#/$defs/addedTerm"}]
+    },
     "slug": {"description": "A lowercase name with hyphens.", "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
     "ref": {
       "description": "Points to a record in another collection. The bindings file says where the collection is.",
@@ -94,7 +107,7 @@
             "unconscious"
           ]
         },
-        {"$ref": "#/$defs/term"},
+        {"$ref": "#/$defs/addedTerm"},
         {"$ref": "#/$defs/ref"}
       ]
     },
@@ -104,7 +117,7 @@
         {
           "enum": ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"]
         },
-        {"$ref": "#/$defs/term"},
+        {"$ref": "#/$defs/addedTerm"},
         {"$ref": "#/$defs/ref"}
       ]
     },
@@ -161,13 +174,15 @@
           "anyOf": [{"enum": ["phb-2024", "dmg-2024", "mm-2024", "srd-5.2.1", "basic-rules-2024"]}, {"$ref": "#/$defs/term"}]
         },
         "chapter": {"$ref": "#/$defs/text", "description": "Chapter, as printed."},
-        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed."},
+        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed, including a tag in brackets."},
+        "entry": {"$ref": "#/$defs/text", "description": "The named part under the heading that holds the passage, such as a row of a table, when the heading covers several."},
         "page": {
           "description": "Printed page that holds the passage. Leave out until someone has checked it.",
           "type": "integer",
           "minimum": 1,
           "maximum": 9999
         },
+        "endPage": {"description": "Last page, when the passage runs on.", "type": "integer", "minimum": 1, "maximum": 9999},
         "url": {"description": "The same passage online.", "type": "string", "format": "uri"}
       },
       "required": ["id"],
@@ -176,7 +191,9 @@
       "dependentRequired": {
         "chapter": ["book"],
         "heading": ["book"],
+        "entry": ["book"],
         "page": ["book"],
+        "endPage": ["page"],
         "url": ["book"],
         "book": ["heading"],
         "pointer": ["ref"],
@@ -231,7 +248,10 @@
         },
         "subject": {"$ref": "#/$defs/localId", "description": "The participant it is about."},
         "object": {"$ref": "#/$defs/localId", "description": "A second participant. The reverse is never implied."},
-        "key": {"$ref": "#/$defs/slug", "description": "Which one, when the kind needs it: an ability, a skill, a resource, or the name of a quantity."},
+        "key": {
+          "description": "Which one, when the kind needs it: an ability, a skill, a resource, or the name of a quantity.",
+          "anyOf": [{"$ref": "#/$defs/slug"}, {"$ref": "#/$defs/recordKey"}, {"$ref": "#/$defs/addedTerm"}]
+        },
         "value": {"description": "The value. Its type depends on the kind.", "anyOf": [{"$ref": "#/$defs/scalar"}, {"$ref": "#/$defs/ref"}]},
         "unit": {"$ref": "#/$defs/unit"},
         "when": {"$ref": "#/$defs/text", "description": "When it is true, if not throughout."},
@@ -309,21 +329,21 @@
         {
           "if": {"properties": {"kind": {"enum": ["level"]}}, "required": ["kind"]},
           "then": {
-            "properties": {"value": {"type": "integer", "minimum": 1, "maximum": 20}, "unit": false, "key": false, "object": false},
+            "properties": {"value": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}, "unit": false, "key": false, "object": false},
             "required": ["subject"]
           }
         },
         {
           "if": {"properties": {"kind": {"enum": ["exhaustion-level"]}}, "required": ["kind"]},
           "then": {
-            "properties": {"value": {"type": "integer", "minimum": 0, "maximum": 6}, "unit": false, "key": false, "object": false},
+            "properties": {"value": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}, "unit": false, "key": false, "object": false},
             "required": ["subject"]
           }
         },
         {
           "if": {"properties": {"kind": {"enum": ["proficiency-bonus"]}}, "required": ["kind"]},
           "then": {
-            "properties": {"value": {"type": "integer", "minimum": 2, "maximum": 9}, "unit": false, "key": false, "object": false},
+            "properties": {"value": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}, "unit": false, "key": false, "object": false},
             "required": ["subject"]
           }
         },
@@ -331,8 +351,8 @@
           "if": {"properties": {"kind": {"enum": ["ability-score"]}}, "required": ["kind"]},
           "then": {
             "properties": {
-              "value": {"type": "integer", "minimum": 1, "maximum": 30},
-              "key": {"enum": ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]},
+              "value": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+              "key": {"$ref": "#/$defs/ability"},
               "unit": false,
               "object": false
             },
@@ -344,7 +364,7 @@
           "then": {
             "properties": {
               "value": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
-              "key": {"enum": ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]},
+              "key": {"$ref": "#/$defs/ability"},
               "unit": false,
               "object": false
             },
@@ -357,25 +377,10 @@
             "properties": {
               "value": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
               "key": {
-                "enum": [
-                  "acrobatics",
-                  "animal-handling",
-                  "arcana",
-                  "athletics",
-                  "deception",
-                  "history",
-                  "insight",
-                  "intimidation",
-                  "investigation",
-                  "medicine",
-                  "nature",
-                  "perception",
-                  "performance",
-                  "persuasion",
-                  "religion",
-                  "sleight-of-hand",
-                  "stealth",
-                  "survival"
+                "description": "A skill. Homebrew ones are written as the content id in a character record, such as my-setting:skill/seamanship.",
+                "anyOf": [
+                  {"enum": ["acrobatics", "animal-handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight-of-hand", "stealth", "survival"]},
+                  {"$ref": "#/$defs/addedTerm"}
                 ]
               },
               "unit": false,
@@ -387,20 +392,20 @@
         {
           "if": {"properties": {"kind": {"enum": ["attack-bonus"]}}, "required": ["kind"]},
           "then": {
-            "properties": {"value": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, "unit": false, "object": false},
+            "properties": {"value": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, "key": {"anyOf": [{"$ref": "#/$defs/slug"}, {"$ref": "#/$defs/recordKey"}]}, "unit": false, "object": false},
             "required": ["subject"]
           }
         },
         {
           "if": {"properties": {"kind": {"enum": ["resource-remaining"]}}, "required": ["kind"]},
           "then": {
-            "properties": {"value": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}, "unit": false, "object": false},
+            "properties": {"value": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}, "key": {"anyOf": [{"$ref": "#/$defs/slug"}, {"$ref": "#/$defs/recordKey"}]}, "unit": false, "object": false},
             "required": ["subject", "key"]
           }
         },
         {
           "if": {"properties": {"kind": {"enum": ["quantity"]}}, "required": ["kind"]},
-          "then": {"properties": {"value": {"type": "number"}}, "required": ["key"]}
+          "then": {"properties": {"value": {"type": "number"}, "key": {"$ref": "#/$defs/slug"}}, "required": ["key"]}
         },
         {
           "if": {"properties": {"kind": {"enum": ["circumstance"]}}, "required": ["kind"]},
@@ -491,13 +496,15 @@
           "anyOf": [{"enum": ["phb-2024", "dmg-2024", "mm-2024", "srd-5.2.1", "basic-rules-2024"]}, {"$ref": "#/$defs/term"}]
         },
         "chapter": {"$ref": "#/$defs/text", "description": "Chapter, as printed."},
-        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed."},
+        "heading": {"$ref": "#/$defs/text", "description": "Nearest heading, as printed, including a tag in brackets."},
+        "entry": {"$ref": "#/$defs/text", "description": "The named part under the heading that holds the passage, such as a row of a table, when the heading covers several."},
         "page": {
           "description": "Printed page that holds the passage. Leave out until someone has checked it.",
           "type": "integer",
           "minimum": 1,
           "maximum": 9999
         },
+        "endPage": {"description": "Last page, when the passage runs on.", "type": "integer", "minimum": 1, "maximum": 9999},
         "url": {"description": "The same passage online.", "type": "string", "format": "uri"},
         "ref": {"$ref": "#/$defs/ref", "description": "The rule in a rules reference, if there is one."},
         "citationId": {"$ref": "#/$defs/recordId", "description": "One of the printed locations that the record lists."}
@@ -505,7 +512,7 @@
       "required": ["id"],
       "additionalProperties": false,
       "anyOf": [{"required": ["book"]}, {"required": ["ref"]}],
-      "dependentRequired": {"chapter": ["book"], "heading": ["book"], "page": ["book"], "url": ["book"], "book": ["heading"], "citationId": ["ref"]}
+      "dependentRequired": {"chapter": ["book"], "heading": ["book"], "entry": ["book"], "page": ["book"], "endPage": ["page"], "url": ["book"], "book": ["heading"], "citationId": ["ref"]}
     },
     "quotation": {
       "description": "Words copied from a source that may be quoted.",
@@ -800,7 +807,7 @@
         "text": {"$ref": "#/$defs/text", "description": "The outcome in words."},
         "subject": {"$ref": "#/$defs/localId", "description": "The participant it happens to, or who acts."},
         "object": {"$ref": "#/$defs/localId", "description": "A second participant."},
-        "key": {"$ref": "#/$defs/slug", "description": "Which resource, or the name of the quantity."},
+        "key": {"description": "Which resource, or the name of the quantity.", "anyOf": [{"$ref": "#/$defs/slug"}, {"$ref": "#/$defs/recordKey"}]},
         "value": {"description": "The value. Its type depends on the kind.", "anyOf": [{"$ref": "#/$defs/scalar"}, {"$ref": "#/$defs/ref"}]},
         "unit": {"$ref": "#/$defs/unit"},
         "damageType": {"$ref": "#/$defs/damageType"},
@@ -904,7 +911,7 @@
         },
         {
           "if": {"properties": {"kind": {"enum": ["quantity"]}}, "required": ["kind"]},
-          "then": {"properties": {"value": {"type": "number"}, "change": false, "damageType": false}, "required": ["value", "key"]}
+          "then": {"properties": {"value": {"type": "number"}, "key": {"$ref": "#/$defs/slug"}, "change": false, "damageType": false}, "required": ["value", "key"]}
         },
         {
           "if": {"properties": {"kind": {"enum": ["other"]}}, "required": ["kind"]},
