@@ -32,7 +32,7 @@
       "license": "MIT",
       "file": {"path": "data/rules.json", "sha256": "aa47c84f56243634ed1bbc8da872b6add1d374810135fd96c1f50c74acef5d5c", "pointer": "/concepts"},
       "idPointer": "/id",
-      "citations": {"pointer": "/citations", "idPointer": "/id"}
+      "citations": {"pointer": "/citations", "idPointer": "/id", "locatorPointer": "/locator"}
     },
     {
       "name": "topics",
