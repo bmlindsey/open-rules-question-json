@@ -1,6 +1,6 @@
 # Open Rules Question JSON for 5e (2024)
 
-An open JSON format for worked rules questions: a situation at the table, an open question, and an answer that explains every step and cites the page where each rule is printed. It is made for testing and learning the fifth edition (2024) rules, and it belongs to no application. It does not reproduce the rules. Version 0.1.0, working draft.
+An open JSON format for worked rules questions: a situation at the table, an open question, and an answer that explains every step and cites the page where each rule is printed. It is made for testing and learning the fifth edition (2024) rules, and it belongs to no application. It does not reproduce the rules. Version 0.1.0.
 
 - [`SPECIFICATION.md`](SPECIFICATION.md): what every section means
 - [`schemas/0.1.0/`](schemas/0.1.0): the JSON Schemas for questions and for bindings, which say where outside records are
@@ -33,8 +33,6 @@ The last command checks the examples and the test cases. GitHub runs it on every
 | [`wet-ledge`](examples/wet-ledge.json) | Advantage and Disadvantage that cancel, and a die that is not rolled |
 | [`held-fast`](examples/held-fast.json) | A condition involving three creatures, and how it changes two attacks |
 | [`over-the-stream`](examples/over-the-stream.json) | Who is in range, and damage from a list inside another list |
-
-The page numbers in the examples have not been checked against the book yet.
 
 ## Before a release
 

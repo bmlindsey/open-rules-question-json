@@ -27,10 +27,10 @@
     },
     {
       "name": "rules",
-      "format": "orrjson-concept",
+      "format": "orrjson",
       "schemaVersion": "0.1.0",
       "license": "MIT",
-      "file": {"path": "data/rules.json", "sha256": "aa47c84f56243634ed1bbc8da872b6add1d374810135fd96c1f50c74acef5d5c", "pointer": "/concepts"},
+      "file": {"path": "data/rules.json", "sha256": "aa7c493fe99b2135b601fb79347e404e36ca7870ba947570883c1604e5827a51", "pointer": "/concepts"},
       "idPointer": "/id",
       "citations": {"pointer": "/citations", "idPointer": "/id", "locatorPointer": "/locator"}
     },

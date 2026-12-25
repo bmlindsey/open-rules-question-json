@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-25)
 
-Working draft for fifth edition (2024): specification, schemas for questions and bindings, a validator, ten examples, and tests. It replaces an earlier unreleased draft that was not tied to one game.
+First release, for fifth edition (2024): specification, schemas for questions and bindings, a validator, ten examples, and tests. It replaces an earlier unreleased draft that was not tied to one game.
 
 Changed after the first ten-question pilot:
 
