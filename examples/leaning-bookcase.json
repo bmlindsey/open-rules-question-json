@@ -1,0 +1,63 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "1046",
+  "revision": 1,
+  "title": "The leaning bookcase",
+  "scenario": "With guards running up the corridor, Oda wants to tip a tall bookcase over so that it blocks the doorway. The bookcase is heavy but already leans toward the door.",
+  "prompt": "You are the DM. How would you rule, and why?",
+  "participants": [
+    {"id": "oda", "name": "Oda Stonehand", "kind": "character", "record": {"collection": "characters", "id": "6c1de0a4-52a5-4c0e-9a55-0d4c1c1a7e01"}},
+    {"id": "bookcase", "name": "Bookcase", "kind": "object"}
+  ],
+  "facts": [{"id": "leans", "kind": "circumstance", "subject": "bookcase", "value": "It is heavy and already leans toward the door."}],
+  "learningObjective": "Choose a fair check and DC for something no rule covers exactly.",
+  "classifications": [{"ref": {"collection": "topics", "id": "setting-a-dc"}, "role": "practice-topic"}],
+  "answer": {
+    "ruling": "There is no single right number. A Strength check with a DC of about 10 to 15 is reasonable.",
+    "adjudication": {
+      "kind": "dm-discretion",
+      "note": "The DM weighs the weight of the bookcase against its lean. A lower DC makes the plan likely to work. A higher one makes it a real risk while the guards arrive."
+    },
+    "explanations": [
+      {
+        "id": "roll",
+        "heading": "Decide whether to roll",
+        "text": "The DM asks for a check when the result is uncertain. The guards are close, so whether the bookcase falls in time is in doubt.",
+        "citations": [{"id": "check", "role": "governing", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Ability Check", "page": 360}]
+      },
+      {
+        "id": "dc",
+        "heading": "Choose the DC",
+        "text": "Pushing something heavy is Strength. The lean makes it easier than tipping a bookcase that stands straight, so the DC belongs toward the easy end.",
+        "factIds": ["leans"],
+        "citations": [
+          {
+            "id": "typical",
+            "role": "governing",
+            "book": "phb-2024",
+            "chapter": "Playing the Game",
+            "heading": "Typical Difficulty Classes",
+            "page": 11
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "blocked",
+        "kind": "other",
+        "text": "The bookcase blocks the doorway.",
+        "subject": "bookcase",
+        "when": "The check succeeds.",
+        "branch": "alternative",
+        "explanationIds": ["dc"]
+      }
+    ],
+    "keyPoints": [{"id": "judgment", "text": "The DM decides, and can say what makes it easier or harder.", "explanationIds": ["dc"]}]
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/bindings.schema.json",
+  "format": "orqjson-bindings",
+  "schemaVersion": "0.1.0",
+  "collections": [
+    {
+      "name": "characters",
+      "format": "open-character-json",
+      "schemaVersion": "0.1.0",
+      "license": "MIT",
+      "records": [
+        {
+          "id": "6c1de0a4-52a5-4c0e-9a55-0d4c1c1a7e01",
+          "path": "data/oda-stonehand.json",
+          "sha256": "c83e50327e24dd8bf980b4a788992565aa35cb94d5c1b96cfec6c467991fdf6a"
+        }
+      ],
+      "idPointer": "/id"
+    },
+    {
+      "name": "creatures",
+      "format": "example-creatures",
+      "schemaVersion": "1",
+      "license": "MIT",
+      "file": {"path": "data/creatures.json", "sha256": "ee5ac595fae0c869ac48cdc5f92c69939b0bc806609e5a6475245cde3c24abca", "pointer": "/creatures"},
+      "idPointer": "/id"
+    },
+    {
+      "name": "rules",
+      "format": "orrjson-concept",
+      "schemaVersion": "0.1.0",
+      "license": "MIT",
+      "file": {"path": "data/rules.json", "sha256": "aa47c84f56243634ed1bbc8da872b6add1d374810135fd96c1f50c74acef5d5c", "pointer": "/concepts"},
+      "idPointer": "/id",
+      "citations": {"pointer": "/citations", "idPointer": "/id"}
+    },
+    {
+      "name": "topics",
+      "format": "example-topics",
+      "schemaVersion": "1",
+      "license": "MIT",
+      "file": {"path": "data/topics.json", "sha256": "ad6523e0139d854f75d01c1bd2a30dbfabb66439a7128bf5443b120277bb497c", "pointer": "/topics"}
+    }
+  ]
+}

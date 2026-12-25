@@ -1,0 +1,3 @@
+# Bound files are checked by their exact bytes
+* text=auto eol=lf
+examples/data/** -text

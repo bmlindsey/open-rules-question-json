@@ -1,0 +1,104 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "1045",
+  "revision": 1,
+  "title": "Past the ogre",
+  "scenario": "It is the scout's turn. The scout stands 5 feet from an ogre and 5 feet from a wolf, and walks 20 feet straight away from both. The scout has not taken the Disengage action. Both creatures can see the scout and have a reach of 5 feet. The ogre has already used its Reaction this round and has not started its next turn. The wolf still has its Reaction.",
+  "prompt": "Who can make an Opportunity Attack against the scout, and must they?",
+  "participants": [
+    {"id": "scout", "name": "Scout", "kind": "character"},
+    {"id": "ogre", "name": "Ogre", "kind": "creature"},
+    {"id": "wolf", "name": "Wolf", "kind": "creature"}
+  ],
+  "facts": [
+    {
+      "id": "moves",
+      "kind": "circumstance",
+      "subject": "scout",
+      "value": "On their own turn, the scout walks 20 feet straight away without taking the Disengage action."
+    },
+    {"id": "ogre-distance", "kind": "distance", "subject": "ogre", "object": "scout", "value": 5, "unit": "ft", "when": "Before the scout moves"},
+    {"id": "ogre-reach", "kind": "quantity", "subject": "ogre", "key": "reach", "value": 5, "unit": "ft"},
+    {"id": "ogre-sees", "kind": "visibility", "subject": "ogre", "object": "scout", "value": true},
+    {"id": "ogre-reaction", "kind": "reaction-available", "subject": "ogre", "value": false},
+    {"id": "wolf-distance", "kind": "distance", "subject": "wolf", "object": "scout", "value": 5, "unit": "ft", "when": "Before the scout moves"},
+    {"id": "wolf-reach", "kind": "quantity", "subject": "wolf", "key": "reach", "value": 5, "unit": "ft"},
+    {"id": "wolf-sees", "kind": "visibility", "subject": "wolf", "object": "scout", "value": true},
+    {"id": "wolf-reaction", "kind": "reaction-available", "subject": "wolf", "value": true}
+  ],
+  "materials": [{"id": "lookup", "label": "Opportunity Attacks", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Opportunity Attacks", "page": 371}],
+  "learningObjective": "Check each requirement of an Opportunity Attack.",
+  "classifications": [{"ref": {"collection": "topics", "id": "reactions"}, "role": "practice-topic"}],
+  "answer": {
+    "ruling": "Only the wolf can, and it does not have to. The scout leaves both creatures' reach, but the ogre has no Reaction left.",
+    "adjudication": {
+      "kind": "mixed",
+      "note": "The rules decide who may attack. Whoever controls the wolf decides whether it does: if it attacks, its Reaction is spent, and if not, it keeps the Reaction."
+    },
+    "explanations": [
+      {
+        "id": "trigger",
+        "heading": "The movement provokes both",
+        "text": "An Opportunity Attack becomes possible when a creature you can see leaves your reach. The scout starts within 5 feet of both creatures, walks well outside that, and did not Disengage.",
+        "factIds": ["moves", "ogre-distance", "ogre-reach", "ogre-sees", "wolf-distance", "wolf-reach", "wolf-sees"],
+        "materialIds": ["lookup"],
+        "citations": [{"id": "provoke", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Opportunity Attacks", "page": 26}]
+      },
+      {
+        "id": "reaction",
+        "heading": "Only the wolf has a Reaction",
+        "text": "An Opportunity Attack uses a Reaction, and a spent Reaction comes back at the start of the creature's next turn. The ogre cannot attack. The wolf can.",
+        "factIds": ["ogre-reaction", "wolf-reaction"],
+        "citations": [{"id": "reaction", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Reactions", "page": 15}]
+      },
+      {
+        "id": "optional",
+        "heading": "It is a choice",
+        "text": "The rule allows the attack and does not demand it. The wolf may save its Reaction for something else."
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "ogre-no",
+        "kind": "eligibility",
+        "text": "The ogre cannot make an Opportunity Attack.",
+        "subject": "ogre",
+        "object": "scout",
+        "value": "prohibited",
+        "explanationIds": ["reaction"]
+      },
+      {
+        "id": "wolf-may",
+        "kind": "eligibility",
+        "text": "The wolf may make an Opportunity Attack.",
+        "subject": "wolf",
+        "object": "scout",
+        "value": "optional",
+        "adjudication": {"kind": "player-choice"},
+        "explanationIds": ["trigger", "reaction", "optional"]
+      },
+      {
+        "id": "wolf-spends",
+        "kind": "resource",
+        "text": "The wolf's Reaction is spent.",
+        "subject": "wolf",
+        "key": "reaction",
+        "change": "decrease",
+        "value": 1,
+        "when": "The wolf makes the attack.",
+        "branch": "alternative",
+        "explanationIds": ["reaction"]
+      }
+    ],
+    "keyPoints": [
+      {"id": "leaves", "text": "The scout leaves the reach of both creatures without Disengaging.", "explanationIds": ["trigger"]},
+      {"id": "spent", "text": "The ogre has already used its Reaction.", "explanationIds": ["reaction"]},
+      {"id": "may", "text": "The wolf may attack but need not.", "explanationIds": ["optional"]}
+    ]
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
+}

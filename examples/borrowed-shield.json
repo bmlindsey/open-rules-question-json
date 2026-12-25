@@ -1,0 +1,174 @@
+{
+  "$schema": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/question.schema.json",
+  "format": "orqjson",
+  "schemaVersion": "0.1.0",
+  "ruleset": "5e-2024",
+  "id": "1047",
+  "revision": 1,
+  "title": "The borrowed Shield",
+  "scenario": "Oda wears the armor on the character sheet, puts the Greatsword away, and takes up a borrowed Shield, which Oda is trained to use. The guard's hound attacks and gets a total of 18. In reply, Oda strikes the hound with a Flail.",
+  "prompt": "Does the hound's attack hit? Does Oda's?",
+  "participants": [
+    {"id": "oda", "name": "Oda Stonehand", "kind": "character", "record": {"collection": "characters", "id": "6c1de0a4-52a5-4c0e-9a55-0d4c1c1a7e01"}},
+    {
+      "id": "hound",
+      "name": "Guard's hound",
+      "kind": "creature",
+      "record": {"collection": "creatures", "id": "gate-guard"},
+      "pointer": "/companions/0",
+      "assertions": [{"pointer": "/companions/0/key", "equals": "hound"}]
+    }
+  ],
+  "facts": [
+    {"id": "shield", "kind": "circumstance", "subject": "oda", "value": "Oda holds a borrowed Shield and is trained to use it."},
+    {"id": "hound-total", "kind": "quantity", "subject": "hound", "object": "oda", "key": "attack-total", "value": 18}
+  ],
+  "rolls": [{"id": "flail", "label": "Flail attack roll", "purpose": "d20-test", "sides": 20, "results": [{"id": "d1", "value": 8}]}],
+  "learningObjective": "Work out a new Armor Class before using it.",
+  "classifications": [{"ref": {"collection": "topics", "id": "armor"}, "role": "practice-topic"}],
+  "answer": {
+    "ruling": "The hound misses: Oda's AC is 19 with the Shield. Oda hits the hound with a total of 13 against AC 12.",
+    "adjudication": {"kind": "rules-determined"},
+    "overrides": [
+      {
+        "id": "oda-ac",
+        "participant": "oda",
+        "target": {"pointer": "/statistics/armorClass/value"},
+        "baseline": 17,
+        "value": 19,
+        "reason": "Oda holds a Shield.",
+        "factIds": ["shield"],
+        "calculationId": "new-ac"
+      }
+    ],
+    "explanations": [
+      {
+        "id": "ac",
+        "heading": "Work out Oda's AC",
+        "text": "The sheet gives AC 17. A Shield adds 2, and Oda is trained with it, so Oda's AC is 19.",
+        "factIds": ["shield"],
+        "citations": [
+          {"id": "shield", "role": "governing", "book": "phb-2024", "chapter": "Equipment", "heading": "Armor"},
+          {"id": "ac", "role": "supporting", "book": "phb-2024", "chapter": "Rules Glossary", "heading": "Armor Class", "page": 361}
+        ],
+        "calculations": [
+          {
+            "id": "new-ac",
+            "label": "AC with the Shield",
+            "method": "arithmetic",
+            "steps": [
+              {
+                "operation": "start",
+                "operand": {
+                  "label": "AC on the sheet",
+                  "value": 17,
+                  "source": {"type": "record", "participant": "oda", "pointer": "/statistics/armorClass/value", "basis": "baseline"}
+                }
+              },
+              {
+                "operation": "add",
+                "operand": {"label": "Shield", "value": 2, "source": {"type": "constant", "reason": "A Shield's bonus to AC.", "citationId": "shield"}}
+              }
+            ],
+            "result": {"value": 19}
+          }
+        ]
+      },
+      {
+        "id": "hound-attack",
+        "heading": "The hound misses",
+        "text": "18 is less than 19.",
+        "factIds": ["hound-total"],
+        "overrideIds": ["oda-ac"],
+        "citations": [{"id": "attack", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Attack Rolls", "page": 12}],
+        "calculations": [
+          {
+            "id": "hound-hits",
+            "label": "The hound's total reaches Oda's AC",
+            "method": "comparison",
+            "left": {"label": "Hound's total", "value": 18, "source": {"type": "fact", "factId": "hound-total"}},
+            "operator": "ge",
+            "right": {"label": "Oda's AC", "value": 19, "source": {"type": "override", "overrideId": "oda-ac"}},
+            "result": {"value": false}
+          }
+        ]
+      },
+      {
+        "id": "oda-attack",
+        "heading": "Oda hits",
+        "text": "8 + 5 = 13, which is more than the hound's AC of 12.",
+        "rollIds": ["flail"],
+        "citations": [{"id": "attack", "role": "governing", "book": "phb-2024", "chapter": "Playing the Game", "heading": "Attack Rolls", "page": 12}],
+        "calculations": [
+          {
+            "id": "oda-total",
+            "label": "Oda's attack total",
+            "method": "arithmetic",
+            "steps": [
+              {"operation": "start", "operand": {"label": "Die", "value": 8, "source": {"type": "roll", "rollId": "flail", "resultId": "d1"}}},
+              {
+                "operation": "add",
+                "operand": {
+                  "label": "Flail attack bonus",
+                  "value": 5,
+                  "source": {
+                    "type": "record",
+                    "participant": "oda",
+                    "pointer": "/statistics/attacks/1/attackBonus/value",
+                    "assertions": [{"pointer": "/statistics/attacks/1/item", "equals": "flail"}],
+                    "basis": "baseline"
+                  }
+                }
+              }
+            ],
+            "result": {"value": 13}
+          },
+          {
+            "id": "oda-hits",
+            "label": "Oda's total reaches the hound's AC",
+            "method": "comparison",
+            "left": {"label": "Oda's total", "value": 13, "source": {"type": "calculation", "calculationId": "oda-total"}},
+            "operator": "ge",
+            "right": {"label": "Hound's AC", "value": 12, "source": {"type": "record", "participant": "hound", "pointer": "/armorClass", "basis": "baseline"}},
+            "result": {"value": true}
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "ac-now",
+        "kind": "quantity",
+        "text": "Oda's AC is 19.",
+        "subject": "oda",
+        "key": "armor-class",
+        "value": 19,
+        "calculationIds": ["new-ac"]
+      },
+      {
+        "id": "hound-misses",
+        "kind": "attack-result",
+        "text": "The hound misses.",
+        "subject": "hound",
+        "object": "oda",
+        "value": "miss",
+        "calculationIds": ["hound-hits"]
+      },
+      {
+        "id": "oda-hits-it",
+        "kind": "attack-result",
+        "text": "Oda hits.",
+        "subject": "oda",
+        "object": "hound",
+        "value": "hit",
+        "calculationIds": ["oda-hits"]
+      }
+    ],
+    "keyPoints": [
+      {"id": "nineteen", "text": "The Shield raises Oda's AC to 19.", "explanationIds": ["ac"]},
+      {"id": "both", "text": "The hound misses and Oda hits.", "explanationIds": ["hound-attack", "oda-attack"]}
+    ]
+  },
+  "license": "MIT",
+  "authors": [{"name": "Open Rules Question JSON contributors"}]
+}

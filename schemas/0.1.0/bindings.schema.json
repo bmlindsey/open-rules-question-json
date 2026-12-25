@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bmlindsey.github.io/open-rules-question-json-5e-2024/schemas/0.1.0/bindings.schema.json",
+  "title": "Open Rules Question Bindings",
+  "description": "Says exactly which files the collections named in a set of questions are.",
+  "type": "object",
+  "properties": {
+    "$schema": {"description": "Location of this schema, for editors.", "type": "string", "format": "uri"},
+    "format": {"const": "orqjson-bindings", "description": "Name of the format."},
+    "schemaVersion": {"const": "0.1.0", "description": "Version of the format."},
+    "collections": {"description": "Every collection.", "type": "array", "items": {"$ref": "#/$defs/collection"}},
+    "extensions": {"$ref": "#/$defs/extensions"}
+  },
+  "required": ["format", "schemaVersion", "collections"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"description": "Plain text with at least one visible character. Never HTML or code.", "type": "string", "pattern": "\\S"},
+    "recordId": {"description": "Id of an outside record, exactly as that record writes it.", "type": "string", "pattern": "^\\S{1,200}$"},
+    "localId": {"description": "Name of a part of this file. Case-sensitive.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"},
+    "pointer": {"description": "JSON Pointer (RFC 6901). Empty means the whole record.", "type": "string", "pattern": "^(/([^/~]|~[01])*)*$"},
+    "extensions": {
+      "description": "Application data, under a reverse-DNS name the application controls. Must not change the meaning of any other field.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9-]+(?:\\.[a-z0-9-]+)+$"},
+      "additionalProperties": {"type": "object"}
+    },
+    "sha256": {"description": "SHA-256 of the exact bytes of the file, in lowercase hexadecimal.", "type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "path": {
+      "description": "Path from the dataset root, with forward slashes. Must stay inside the root.",
+      "type": "string",
+      "pattern": "^(?!\\.{1,2}(/|$))[^/\\\\:\\x00-\\x1f]+(/(?!\\.{1,2}(/|$))[^/\\\\:\\x00-\\x1f]+)*$"
+    },
+    "collection": {
+      "description": "One collection of outside records. Give records when each has its own file, or file when one file holds them all.",
+      "type": "object",
+      "properties": {
+        "name": {"$ref": "#/$defs/localId", "description": "The name that references use."},
+        "format": {"$ref": "#/$defs/text", "description": "Format of the records, such as open-character-json."},
+        "schemaVersion": {"$ref": "#/$defs/text", "description": "Exact version of that format. Never 'latest'."},
+        "version": {"$ref": "#/$defs/text", "description": "Version of the collection itself."},
+        "license": {"$ref": "#/$defs/text", "description": "License of the records."},
+        "attribution": {"$ref": "#/$defs/text", "description": "Credit line for the records."},
+        "records": {
+          "description": "Every record, each in its own file.",
+          "type": "array",
+          "items": {
+            "description": "One record in its own file.",
+            "type": "object",
+            "properties": {"id": {"$ref": "#/$defs/recordId"}, "path": {"$ref": "#/$defs/path"}, "sha256": {"$ref": "#/$defs/sha256"}},
+            "required": ["id", "path", "sha256"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "file": {
+          "description": "One file that holds every record.",
+          "type": "object",
+          "properties": {
+            "path": {"$ref": "#/$defs/path"},
+            "sha256": {"$ref": "#/$defs/sha256"},
+            "pointer": {"$ref": "#/$defs/pointer", "description": "Where the list or map of records is in the file."}
+          },
+          "required": ["path", "sha256", "pointer"],
+          "additionalProperties": false
+        },
+        "idPointer": {
+          "$ref": "#/$defs/pointer",
+          "description": "Where each record keeps its id, from the root of the record. Needed for a list. For a map, the member name is the id."
+        },
+        "citations": {
+          "description": "Where a rule record lists its printed locations, for the citationId of a citation.",
+          "type": "object",
+          "properties": {
+            "pointer": {"$ref": "#/$defs/pointer", "description": "The list, from the root of the record."},
+            "idPointer": {"$ref": "#/$defs/pointer", "description": "Where each entry keeps its id."}
+          },
+          "required": ["pointer", "idPointer"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "format", "schemaVersion"],
+      "additionalProperties": false,
+      "oneOf": [{"required": ["records"]}, {"required": ["file"]}]
+    }
+  }
+}
